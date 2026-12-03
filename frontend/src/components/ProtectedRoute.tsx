@@ -8,10 +8,10 @@ export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childr
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--mw-bg-main)] flex items-center justify-center">
         <div className="text-center space-y-3">
-          <div className="w-10 h-10 rounded-full border-2 border-[#DDD6EA] border-t-[#8D81AC] animate-spin mx-auto" />
-          <p className="text-sm text-[#726961]">Opening your space...</p>
+          <div className="w-10 h-10 rounded-full border-2 border-[#B8A0F5]/25 border-t-[#B8A0F5] animate-spin mx-auto" />
+          <p className="text-sm text-[#B5B2C5]">Opening your quiet space...</p>
         </div>
       </div>
     );

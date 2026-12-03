@@ -19,6 +19,7 @@ from app.models.models import (
 )
 from app.schemas.chat import SavedAIResponseOut
 from app.schemas.journal import JournalOut
+from app.schemas.memories import MemoryOut
 from app.schemas.quotes import QuoteOut
 from app.schemas.settings import UserSettingsOut
 from app.services.auth_service import get_current_user
@@ -36,6 +37,14 @@ def get_dashboard_overview(
         .filter(JournalEntry.user_id == current_user.id)
         .order_by(desc(JournalEntry.updated_at))
         .limit(4)
+        .all()
+    )
+
+    recent_memories = (
+        db.query(SavedMemory)
+        .filter(SavedMemory.user_id == current_user.id)
+        .order_by(desc(SavedMemory.created_at))
+        .limit(3)
         .all()
     )
 
@@ -79,6 +88,7 @@ def get_dashboard_overview(
 
     return {
         "recent_entries": [JournalOut.model_validate(e) for e in recent_entries],
+        "recent_memories": [MemoryOut.model_validate(m) for m in recent_memories],
         "saved_comfort_message": (
             SavedAIResponseOut.model_validate(saved_comfort_message) if saved_comfort_message else None
         ),

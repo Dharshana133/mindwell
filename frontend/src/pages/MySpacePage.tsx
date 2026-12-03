@@ -5,15 +5,17 @@ import {
   CalendarClock,
   Check,
   Copy,
+  Edit3,
   Heart,
   Image as ImageIcon,
   MailOpen,
   Plus,
-  Shuffle,
+  Search,
   Sparkles,
+  Stars,
   Trash2,
-  Edit3,
 } from 'lucide-react';
+import { PageHeader } from '../components/PageHeader';
 import { SecureImage } from '../components/SecureImage';
 import { api } from '../services/api';
 import type {
@@ -28,7 +30,14 @@ import type {
 } from '../types';
 import { formatFriendlyDate } from '../utils/dates';
 
-type MySpaceTab = 'little-things' | 'comfort-collection' | 'words-i-needed' | 'quotes' | 'writing';
+type MySpaceCategory =
+  | 'comfort'
+  | 'little-things'
+  | 'words-i-needed'
+  | 'quotes'
+  | 'journal'
+  | 'unsent'
+  | 'future';
 
 const COMFORT_TYPES: { value: ComfortItemType; label: string }[] = [
   { value: 'song', label: 'Favorite Song' },
@@ -41,11 +50,10 @@ const COMFORT_TYPES: { value: ComfortItemType; label: string }[] = [
 ];
 
 export const MySpacePage: React.FC = () => {
-  const [tab, setTab] = useState<MySpaceTab>('little-things');
+  const [category, setCategory] = useState<MySpaceCategory>('comfort');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  // Data collections
   const [memories, setMemories] = useState<SavedMemory[]>([]);
-  const [revisitMemory, setRevisitMemory] = useState<SavedMemory | null>(null);
   const [comfortItems, setComfortItems] = useState<ComfortItem[]>([]);
   const [comfortFilter, setComfortFilter] = useState<string>('all');
   const [wordsINeeded, setWordsINeeded] = useState<SavedAIResponse[]>([]);
@@ -55,16 +63,7 @@ export const MySpacePage: React.FC = () => {
   const [futureLetters, setFutureLetters] = useState<FutureLetter[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Little Things Form state
-  const [editingMemoryId, setEditingMemoryId] = useState<number | null>(null);
-  const [memTitle, setMemTitle] = useState('');
-  const [memContent, setMemContent] = useState('');
-  const [memTag, setMemTag] = useState('');
-  const [memImagePath, setMemImagePath] = useState<string | null>(null);
-  const [uploadingMemImage, setUploadingMemImage] = useState(false);
-  const [savingMem, setSavingMem] = useState(false);
-
-  // Comfort Collection Form state
+  // Comfort Collection Form
   const [editingComfortId, setEditingComfortId] = useState<number | null>(null);
   const [comfortType, setComfortType] = useState<ComfortItemType>('song');
   const [comfortTitle, setComfortTitle] = useState('');
@@ -109,75 +108,6 @@ export const MySpacePage: React.FC = () => {
     window.setTimeout(() => setCopiedId(null), 1800);
   };
 
-  // --- Little Things Jar Handlers ---
-  const handleMemoryImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingMemImage(true);
-    setError(null);
-    try {
-      const res = await api.uploadImage(file);
-      setMemImagePath(res.image_path);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Image upload failed.');
-    } finally {
-      setUploadingMemImage(false);
-    }
-  };
-
-  const resetMemoryForm = () => {
-    setEditingMemoryId(null);
-    setMemTitle('');
-    setMemContent('');
-    setMemTag('');
-    setMemImagePath(null);
-  };
-
-  const handleSaveMemory = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!memContent.trim()) return;
-    setSavingMem(true);
-    setError(null);
-    try {
-      if (editingMemoryId) {
-        const updated = await api.updateMemory(editingMemoryId, {
-          title: memTitle.trim() || null,
-          content: memContent.trim(),
-          category_tag: memTag.trim() || null,
-          image_path: memImagePath,
-        });
-        setMemories((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
-      } else {
-        const created = await api.createMemory({
-          title: memTitle.trim() || null,
-          content: memContent.trim(),
-          category_tag: memTag.trim() || null,
-          image_path: memImagePath,
-        });
-        setMemories((prev) => [created, ...prev]);
-      }
-      resetMemoryForm();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save memory.');
-    } finally {
-      setSavingMem(false);
-    }
-  };
-
-  const handleRevisitRandomMemory = async () => {
-    if (memories.length === 0) return;
-    const picked = await api.getRandomMemory(revisitMemory?.id);
-    setRevisitMemory(picked);
-  };
-
-  const handleDeleteMemory = async (id: number) => {
-    await api.deleteMemory(id);
-    setMemories((prev) => prev.filter((m) => m.id !== id));
-    if (revisitMemory?.id === id) setRevisitMemory(null);
-    if (editingMemoryId === id) resetMemoryForm();
-  };
-
-  // --- Comfort Collection Handlers ---
   const handleComfortImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -241,264 +171,94 @@ export const MySpacePage: React.FC = () => {
     if (editingComfortId === id) resetComfortForm();
   };
 
-  const filteredComfortItems =
-    comfortFilter === 'all'
-      ? comfortItems
-      : comfortItems.filter((i) => i.item_type === comfortFilter);
+  const q = searchQuery.trim().toLowerCase();
+  const matches = (parts: (string | null | undefined)[]) =>
+    !q || parts.some((p) => (p || '').toLowerCase().includes(q));
+
+  const filteredComfortItems = comfortItems
+    .filter((i) => comfortFilter === 'all' || i.item_type === comfortFilter)
+    .filter((i) => matches([i.title, i.content, i.url_or_ref]));
+
+  const filteredMemories = memories.filter((m) => matches([m.title, m.content, m.category_tag]));
+  const filteredWords = wordsINeeded.filter((w) => matches([w.content]));
+  const filteredQuotes = favoriteQuotes.filter((f) =>
+    matches([f.quote.text, f.quote.author, f.quote.category])
+  );
+  const filteredEntries = entries.filter((e) => matches([e.title, e.content]));
+  const filteredUnsent = unsentLetters.filter((l) =>
+    matches([l.title, l.recipient_name, l.content])
+  );
+  const filteredFuture = futureLetters.filter((l) => matches([l.title, l.content]));
+
+  const categoryTabs: { id: MySpaceCategory; label: string; count: number }[] = [
+    { id: 'comfort', label: 'Comfort Collection', count: comfortItems.length },
+    { id: 'little-things', label: 'Little Things', count: memories.length },
+    { id: 'words-i-needed', label: 'Words I Needed', count: wordsINeeded.length },
+    { id: 'quotes', label: 'Favorite Quotes', count: favoriteQuotes.length },
+    { id: 'journal', label: 'Journal Entries', count: entries.length },
+    { id: 'unsent', label: 'Unsent Letters', count: unsentLetters.length },
+    { id: 'future', label: 'Future Letters', count: futureLetters.length },
+  ];
 
   return (
-    <div className="h-full min-h-0 flex flex-col gap-3 overflow-hidden">
-      <div className="shrink-0">
-        <h1 className="font-serif text-2xl sm:text-3xl font-medium text-[#2E2925]">My Space</h1>
-        <p className="text-xs text-[#726961]">
-          Everything you have kept close: memories, comforting words, quotes, and private writing.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="My Space"
+        subtitle="Everything you have kept close—comfort items, memories, quotes, letters, and journal entries."
+        actions={
+          <div className="relative w-full sm:w-64">
+            <Search className="w-4 h-4 text-[#84819B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search My Space..."
+              className="w-full pl-9 pr-3.5 py-2 rounded-full bg-[var(--mw-bg-card)] border border-[#B8A0F5]/20 text-xs sm:text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none focus:border-[#B8A0F5]"
+            />
+          </div>
+        }
+      />
 
       {error && (
-        <div className="shrink-0 p-3 rounded-2xl bg-[#F6E9E9] text-xs text-[#8F5558]">{error}</div>
+        <div className="p-3.5 rounded-2xl bg-[#E4A6C8]/12 border border-[#E4A6C8]/30 text-sm text-[#E4A6C8]">
+          {error}
+        </div>
       )}
 
-      {/* Tabs */}
-      <div className="shrink-0 flex flex-wrap gap-2 border-b border-[#EAE2D6] pb-2.5">
-        {[
-          { id: 'little-things', label: `The Little Things (${memories.length})` },
-          { id: 'comfort-collection', label: `Comfort Collection (${comfortItems.length})` },
-          { id: 'words-i-needed', label: `Words I Needed (${wordsINeeded.length})` },
-          { id: 'quotes', label: `Favorite Quotes (${favoriteQuotes.length})` },
-          {
-            id: 'writing',
-            label: `Journal & Letters (${entries.length + unsentLetters.length + futureLetters.length})`,
-          },
-        ].map((item) => (
+      {/* Category Pills */}
+      <div className="flex flex-wrap gap-2 border-b border-[#B8A0F5]/14 pb-3">
+        {categoryTabs.map((item) => (
           <button
             key={item.id}
             type="button"
-            onClick={() => setTab(item.id as MySpaceTab)}
-            className={`px-3.5 py-1.5 rounded-full text-xs transition cursor-pointer ${
-              tab === item.id
-                ? 'bg-[#2E2925] text-[#FAF7F2] font-medium'
-                : 'bg-[#F4EFE7] text-[#4B443E] hover:bg-[#EAE2D6]'
+            onClick={() => setCategory(item.id)}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+              category === item.id
+                ? 'bg-[#B8A0F5] text-[#10111F] font-semibold'
+                : 'mw-surface text-[#B5B2C5] hover:text-[#F5F2FA]'
             }`}
           >
-            {item.label}
+            {item.label} ({item.count})
           </button>
         ))}
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-
-      {/* TAB 1: THE LITTLE THINGS JAR */}
-      {tab === 'little-things' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <form
-            onSubmit={handleSaveMemory}
-            className="lg:col-span-5 bg-white/90 border border-[#EAE2D6] rounded-3xl p-6 space-y-4 self-start"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="font-serif text-xl font-medium text-[#2E2925]">
-                {editingMemoryId ? 'Edit memory' : 'Add to The Little Things Jar'}
-              </h2>
-              {editingMemoryId && (
-                <button
-                  type="button"
-                  onClick={resetMemoryForm}
-                  className="text-xs text-[#726961] underline cursor-pointer"
-                >
-                  Cancel edit
-                </button>
-              )}
-            </div>
-
-            <input
-              type="text"
-              value={memTitle}
-              onChange={(e) => setMemTitle(e.target.value)}
-              placeholder="Optional title (e.g., Afternoon sunlight, Kind text)..."
-              className="w-full px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-sm focus:outline-none"
-            />
-
-            <textarea
-              rows={4}
-              required
-              value={memContent}
-              onChange={(e) => setMemContent(e.target.value)}
-              placeholder="A small good moment, achievement, kind message, or something that made you smile..."
-              className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-sm focus:outline-none"
-            />
-
-            <input
-              type="text"
-              value={memTag}
-              onChange={(e) => setMemTag(e.target.value)}
-              placeholder="Optional tag (e.g., Smile, Small win, Kindness)..."
-              className="w-full px-4 py-2 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-xs focus:outline-none"
-            />
-
-            <div className="space-y-2">
-              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F4EFE7] hover:bg-[#EAE2D6] text-xs text-[#4B443E] cursor-pointer">
-                <ImageIcon className="w-4 h-4" />
-                {uploadingMemImage ? 'Uploading...' : memImagePath ? 'Replace photo' : 'Attach optional photo'}
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/gif"
-                  onChange={handleMemoryImageChange}
-                  className="hidden"
-                />
-              </label>
-              {memImagePath && (
-                <div className="flex items-center gap-3">
-                  <SecureImage
-                    imagePath={memImagePath}
-                    alt="Memory preview"
-                    className="w-16 h-16 rounded-xl object-cover border border-[#EAE2D6]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setMemImagePath(null)}
-                    className="text-xs text-[#8F5558] underline cursor-pointer"
-                  >
-                    Remove photo
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={savingMem || !memContent.trim()}
-              className="w-full py-2.5 rounded-full bg-[#6F8D7B] text-white text-sm font-medium hover:bg-[#577362] disabled:opacity-50 cursor-pointer"
-            >
-              {savingMem ? 'Saving...' : editingMemoryId ? 'Update Memory' : 'Drop into Jar'}
-            </button>
-          </form>
-
-          <div className="lg:col-span-7 space-y-4">
-            <div className="flex items-center justify-between gap-3 bg-[#E8F0EB]/65 border border-[#D2E1D7] rounded-3xl p-5">
-              <div>
-                <h3 className="font-serif text-lg font-medium text-[#2E2925]">Revisit a Little Thing</h3>
-                <p className="text-xs text-[#4F6357]">Pull a random saved memory from your jar.</p>
-              </div>
-              <button
-                type="button"
-                disabled={memories.length === 0}
-                onClick={handleRevisitRandomMemory}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6F8D7B] text-white text-xs font-medium hover:bg-[#577362] disabled:opacity-45 cursor-pointer"
-              >
-                <Shuffle className="w-3.5 h-3.5" />
-                Pick one
-              </button>
-            </div>
-
-            {revisitMemory && (
-              <div className="p-6 rounded-3xl bg-white border border-[#D2E1D7] shadow-xs space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#577362]">From your jar</span>
-                  <button
-                    type="button"
-                    onClick={() => setRevisitMemory(null)}
-                    className="text-xs text-[#726961] hover:underline cursor-pointer"
-                  >
-                    Close
-                  </button>
-                </div>
-                {revisitMemory.title && (
-                  <h4 className="font-serif text-lg font-medium">{revisitMemory.title}</h4>
-                )}
-                <p className="text-sm text-[#2E2925] leading-relaxed whitespace-pre-wrap">
-                  {revisitMemory.content}
-                </p>
-                {revisitMemory.image_path && (
-                  <SecureImage
-                    imagePath={revisitMemory.image_path}
-                    alt={revisitMemory.title || 'Saved memory'}
-                    className="w-full max-h-60 rounded-2xl object-cover"
-                  />
-                )}
-              </div>
-            )}
-
-            {memories.length === 0 ? (
-              <div className="py-12 text-center bg-white/85 border border-[#EAE2D6] rounded-3xl">
-                <Sparkles className="w-6 h-6 text-[#968D84] mx-auto mb-2" />
-                <p className="text-sm text-[#726961]">Your Little Things Jar is empty for now.</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {memories.map((mem) => (
-                  <div
-                    key={mem.id}
-                    className="p-5 rounded-3xl bg-white/90 border border-[#EAE2D6] flex flex-col justify-between gap-3"
-                  >
-                    <div className="space-y-2">
-                      {mem.image_path && (
-                        <SecureImage
-                          imagePath={mem.image_path}
-                          alt={mem.title || 'Saved memory'}
-                          className="w-full h-36 rounded-2xl object-cover"
-                        />
-                      )}
-                      {mem.category_tag && (
-                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#E8F0EB] text-[#3B5244] text-[11px]">
-                          {mem.category_tag}
-                        </span>
-                      )}
-                      {mem.title && (
-                        <h4 className="font-serif text-base font-medium text-[#2E2925]">{mem.title}</h4>
-                      )}
-                      <p className="text-sm text-[#4B443E] whitespace-pre-wrap">{mem.content}</p>
-                    </div>
-                    <div className="flex items-center justify-between pt-2 border-t border-[#EAE2D6]/60 text-xs text-[#968D84]">
-                      <span>{formatFriendlyDate(mem.created_at)}</span>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingMemoryId(mem.id);
-                            setMemTitle(mem.title || '');
-                            setMemContent(mem.content);
-                            setMemTag(mem.category_tag || '');
-                            setMemImagePath(mem.image_path);
-                          }}
-                          className="hover:text-[#2E2925] cursor-pointer"
-                          aria-label="Edit memory"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteMemory(mem.id)}
-                          className="hover:text-[#8F5558] cursor-pointer"
-                          aria-label="Delete memory"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* TAB 2: PERSONAL COMFORT COLLECTION */}
-      {tab === 'comfort-collection' && (
+      {/* 1. COMFORT COLLECTION */}
+      {category === 'comfort' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form
             onSubmit={handleSaveComfort}
-            className="lg:col-span-5 bg-white/90 border border-[#EAE2D6] rounded-3xl p-6 space-y-4 self-start"
+            className="lg:col-span-5 mw-card rounded-3xl p-6 space-y-4 self-start"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-serif text-xl font-medium text-[#2E2925]">
+              <h2 className="font-serif text-xl font-medium text-[#F5F2FA]">
                 {editingComfortId ? 'Edit comfort item' : 'Add to Comfort Collection'}
               </h2>
               {editingComfortId && (
                 <button
                   type="button"
                   onClick={resetComfortForm}
-                  className="text-xs text-[#726961] underline cursor-pointer"
+                  className="text-xs text-[#B5B2C5] underline cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -508,7 +268,7 @@ export const MySpacePage: React.FC = () => {
             <select
               value={comfortType}
               onChange={(e) => setComfortType(e.target.value as ComfortItemType)}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-sm"
+              className="w-full px-4 py-2.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA]"
             >
               {COMFORT_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -523,7 +283,7 @@ export const MySpacePage: React.FC = () => {
               value={comfortTitle}
               onChange={(e) => setComfortTitle(e.target.value)}
               placeholder="Title (e.g., Rainy Day Song, Note from Mom)..."
-              className="w-full px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-sm focus:outline-none"
+              className="w-full px-4 py-2.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none"
             />
 
             <textarea
@@ -531,7 +291,7 @@ export const MySpacePage: React.FC = () => {
               value={comfortContent}
               onChange={(e) => setComfortContent(e.target.value)}
               placeholder="Details, lyrics, words, or why it comforts you..."
-              className="w-full px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-sm focus:outline-none"
+              className="w-full px-4 py-2.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none"
             />
 
             <input
@@ -539,12 +299,12 @@ export const MySpacePage: React.FC = () => {
               value={comfortRef}
               onChange={(e) => setComfortRef(e.target.value)}
               placeholder="Optional link or artist/source..."
-              className="w-full px-4 py-2 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-xs focus:outline-none"
+              className="w-full px-4 py-2 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-xs text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none"
             />
 
             <div className="space-y-2">
-              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F4EFE7] hover:bg-[#EAE2D6] text-xs text-[#4B443E] cursor-pointer">
-                <ImageIcon className="w-4 h-4" />
+              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl mw-surface hover:border-[#B8A0F5]/35 text-xs text-[#B5B2C5] cursor-pointer">
+                <ImageIcon className="w-4 h-4 text-[#B8A0F5]" />
                 {uploadingComfortImage
                   ? 'Uploading...'
                   : comfortImagePath
@@ -562,12 +322,12 @@ export const MySpacePage: React.FC = () => {
                   <SecureImage
                     imagePath={comfortImagePath}
                     alt="Comfort item preview"
-                    className="w-16 h-16 rounded-xl object-cover border border-[#EAE2D6]"
+                    className="w-16 h-16 rounded-xl object-cover border border-[#B8A0F5]/20"
                   />
                   <button
                     type="button"
                     onClick={() => setComfortImagePath(null)}
-                    className="text-xs text-[#8F5558] underline cursor-pointer"
+                    className="text-xs text-[#E4A6C8] underline cursor-pointer"
                   >
                     Remove
                   </button>
@@ -578,7 +338,7 @@ export const MySpacePage: React.FC = () => {
             <button
               type="submit"
               disabled={savingComfort || !comfortTitle.trim()}
-              className="w-full py-2.5 rounded-full bg-[#8D81AC] text-white text-sm font-medium hover:bg-[#726791] disabled:opacity-50 cursor-pointer"
+              className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#B8A0F5] to-[#E4A6C8] text-[#10111F] text-sm font-semibold hover:opacity-95 disabled:opacity-50 cursor-pointer"
             >
               <Plus className="w-4 h-4 inline mr-1" />
               {savingComfort ? 'Saving...' : editingComfortId ? 'Update Item' : 'Save Item'}
@@ -592,8 +352,8 @@ export const MySpacePage: React.FC = () => {
                 onClick={() => setComfortFilter('all')}
                 className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
                   comfortFilter === 'all'
-                    ? 'bg-[#8D81AC] text-white'
-                    : 'bg-white border border-[#EAE2D6] text-[#4B443E]'
+                    ? 'bg-[#B8A0F5] text-[#10111F] font-semibold'
+                    : 'mw-surface text-[#B5B2C5]'
                 }`}
               >
                 All
@@ -605,8 +365,8 @@ export const MySpacePage: React.FC = () => {
                   onClick={() => setComfortFilter(t.value)}
                   className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
                     comfortFilter === t.value
-                      ? 'bg-[#8D81AC] text-white'
-                      : 'bg-white border border-[#EAE2D6] text-[#4B443E]'
+                      ? 'bg-[#B8A0F5] text-[#10111F] font-semibold'
+                      : 'mw-surface text-[#B5B2C5]'
                   }`}
                 >
                   {t.label}
@@ -615,7 +375,7 @@ export const MySpacePage: React.FC = () => {
             </div>
 
             {filteredComfortItems.length === 0 ? (
-              <div className="py-12 text-center bg-white/85 border border-[#EAE2D6] rounded-3xl text-sm text-[#726961]">
+              <div className="py-12 text-center mw-card rounded-3xl text-sm text-[#B5B2C5]">
                 Nothing in this comfort category yet.
               </div>
             ) : (
@@ -623,7 +383,7 @@ export const MySpacePage: React.FC = () => {
                 {filteredComfortItems.map((item) => (
                   <div
                     key={item.id}
-                    className="p-5 rounded-3xl bg-white/90 border border-[#EAE2D6] flex flex-col justify-between gap-3"
+                    className="p-5 rounded-3xl mw-card flex flex-col justify-between gap-3"
                   >
                     <div className="space-y-2">
                       {item.image_path && (
@@ -633,18 +393,18 @@ export const MySpacePage: React.FC = () => {
                           className="w-full h-36 rounded-2xl object-cover"
                         />
                       )}
-                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EEEAF5] text-[#4E4469] text-[11px]">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#B8A0F5]/15 text-[#B8A0F5] text-[11px]">
                         {COMFORT_TYPES.find((t) => t.value === item.item_type)?.label || item.item_type}
                       </span>
-                      <h4 className="font-serif text-base font-medium text-[#2E2925]">{item.title}</h4>
+                      <h4 className="font-serif text-lg font-medium text-[#F5F2FA]">{item.title}</h4>
                       {item.content && (
-                        <p className="text-sm text-[#4B443E] whitespace-pre-wrap">{item.content}</p>
+                        <p className="text-sm text-[#B5B2C5] whitespace-pre-wrap">{item.content}</p>
                       )}
                       {item.url_or_ref && (
-                        <p className="text-xs text-[#7091AA] break-all">{item.url_or_ref}</p>
+                        <p className="text-xs text-[#8BCFC1] break-all">{item.url_or_ref}</p>
                       )}
                     </div>
-                    <div className="flex items-center justify-between pt-2 border-t border-[#EAE2D6]/60 text-xs text-[#968D84]">
+                    <div className="flex items-center justify-between pt-2 border-t border-[#B8A0F5]/12 text-xs text-[#84819B]">
                       <span>{formatFriendlyDate(item.created_at)}</span>
                       <div className="flex items-center gap-2">
                         <button
@@ -657,7 +417,7 @@ export const MySpacePage: React.FC = () => {
                             setComfortRef(item.url_or_ref || '');
                             setComfortImagePath(item.image_path);
                           }}
-                          className="hover:text-[#2E2925] cursor-pointer"
+                          className="hover:text-[#F5F2FA] cursor-pointer"
                           aria-label="Edit comfort item"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
@@ -665,7 +425,7 @@ export const MySpacePage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDeleteComfort(item.id)}
-                          className="hover:text-[#8F5558] cursor-pointer"
+                          className="hover:text-[#E4A6C8] cursor-pointer"
                           aria-label="Delete comfort item"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -680,31 +440,76 @@ export const MySpacePage: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 3: WORDS I NEEDED */}
-      {tab === 'words-i-needed' && (
+      {/* 2. LITTLE THINGS MEMORIES */}
+      {category === 'little-things' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-[#B5B2C5]">
+              Moments tucked into your magical jar
+            </span>
+            <Link
+              to="/little-things"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F0CD83]/18 border border-[#F0CD83]/35 text-[#F0CD83] text-xs font-medium hover:bg-[#F0CD83]/28 transition"
+            >
+              <Stars className="w-3.5 h-3.5" />
+              Open Magical Jar
+            </Link>
+          </div>
+          {filteredMemories.length === 0 ? (
+            <div className="py-12 text-center mw-card rounded-3xl text-sm text-[#B5B2C5]">
+              No matching Little Things memories yet.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredMemories.map((mem) => (
+                <div key={mem.id} className="mw-card rounded-3xl p-5 space-y-2.5">
+                  {mem.image_path && (
+                    <SecureImage
+                      imagePath={mem.image_path}
+                      alt={mem.title || 'Saved memory'}
+                      className="w-full h-36 rounded-2xl object-cover"
+                    />
+                  )}
+                  {mem.category_tag && (
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#F0CD83]/15 text-[#F0CD83] text-[11px]">
+                      {mem.category_tag}
+                    </span>
+                  )}
+                  {mem.title && (
+                    <h4 className="font-serif text-lg font-medium text-[#F5F2FA]">{mem.title}</h4>
+                  )}
+                  <p className="text-sm text-[#B5B2C5] whitespace-pre-wrap">{mem.content}</p>
+                  <p className="text-xs text-[#84819B]">{formatFriendlyDate(mem.created_at)}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 3. WORDS I NEEDED */}
+      {category === 'words-i-needed' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {wordsINeeded.length === 0 ? (
-            <div className="md:col-span-2 py-12 text-center bg-white/85 border border-[#EAE2D6] rounded-3xl">
-              <p className="text-sm text-[#726961]">
-                Responses you save from <strong>Talk it out</strong> will appear here.
+          {filteredWords.length === 0 ? (
+            <div className="md:col-span-2 py-12 text-center mw-card rounded-3xl">
+              <Sparkles className="w-6 h-6 text-[#8BCFC1] mx-auto mb-2" />
+              <p className="text-sm text-[#B5B2C5]">
+                Responses you save from <strong className="text-[#F5F2FA]">Talk it out</strong> appear here.
               </p>
-              <Link
-                to="/talk"
-                className="inline-block mt-3 text-xs font-medium text-[#4E4469] underline"
-              >
+              <Link to="/talk" className="inline-block mt-3 text-xs font-medium text-[#B8A0F5] underline">
                 Open Talk it out
               </Link>
             </div>
           ) : (
-            wordsINeeded.map((resp) => (
+            filteredWords.map((resp) => (
               <div
                 key={resp.id}
-                className="p-6 rounded-3xl bg-white/90 border border-[#EAE2D6] flex flex-col justify-between gap-4"
+                className="p-6 rounded-3xl mw-card flex flex-col justify-between gap-4"
               >
-                <p className="text-sm leading-relaxed text-[#2E2925] whitespace-pre-wrap">
+                <p className="text-sm leading-relaxed text-[#F5F2FA] whitespace-pre-wrap">
                   “{resp.content}”
                 </p>
-                <div className="flex items-center justify-between pt-3 border-t border-[#EAE2D6]/60 text-xs text-[#726961]">
+                <div className="flex items-center justify-between pt-3 border-t border-[#B8A0F5]/12 text-xs text-[#B5B2C5]">
                   <span>{formatFriendlyDate(resp.created_at)}</span>
                   <div className="flex items-center gap-3">
                     <button
@@ -717,7 +522,7 @@ export const MySpacePage: React.FC = () => {
                     >
                       <Heart
                         className={`w-3.5 h-3.5 ${
-                          resp.is_favorite ? 'fill-[#B98386] text-[#B98386]' : ''
+                          resp.is_favorite ? 'fill-[#E4A6C8] text-[#E4A6C8]' : ''
                         }`}
                       />
                       {resp.is_favorite ? 'Favorite' : 'Mark favorite'}
@@ -728,7 +533,7 @@ export const MySpacePage: React.FC = () => {
                       className="inline-flex items-center gap-1 cursor-pointer"
                     >
                       {copiedId === `ai-${resp.id}` ? (
-                        <Check className="w-3.5 h-3.5 text-[#577362]" />
+                        <Check className="w-3.5 h-3.5 text-[#8BCFC1]" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -740,7 +545,7 @@ export const MySpacePage: React.FC = () => {
                         await api.deleteSavedResponse(resp.id);
                         setWordsINeeded((prev) => prev.filter((r) => r.id !== resp.id));
                       }}
-                      className="hover:text-[#8F5558] cursor-pointer"
+                      className="hover:text-[#E4A6C8] cursor-pointer"
                       aria-label="Delete saved response"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -753,31 +558,33 @@ export const MySpacePage: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 4: FAVORITE QUOTES */}
-      {tab === 'quotes' && (
+      {/* 4. FAVORITE QUOTES */}
+      {category === 'quotes' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {favoriteQuotes.length === 0 ? (
-            <div className="md:col-span-2 py-12 text-center bg-white/85 border border-[#EAE2D6] rounded-3xl text-sm text-[#726961]">
+          {filteredQuotes.length === 0 ? (
+            <div className="md:col-span-2 py-12 text-center mw-card rounded-3xl text-sm text-[#B5B2C5]">
               Quotes you save from A Little Reminder appear here.
             </div>
           ) : (
-            favoriteQuotes.map((fav) => (
+            filteredQuotes.map((fav) => (
               <div
                 key={fav.id}
-                className="p-6 rounded-3xl bg-white/90 border border-[#EAE2D6] flex flex-col justify-between gap-4"
+                className="p-6 rounded-3xl mw-card flex flex-col justify-between gap-4"
               >
                 <div>
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EEEAF5] text-[#4E4469] text-[11px] mb-2">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#B8A0F5]/15 text-[#B8A0F5] text-[11px] mb-2">
                     {fav.quote.category}
                   </span>
-                  <p className="font-serif text-lg text-[#2E2925]">“{fav.quote.text}”</p>
-                  <p className="text-xs text-[#726961] mt-2">— {fav.quote.author}</p>
+                  <p className="font-serif text-xl text-[#F5F2FA]">“{fav.quote.text}”</p>
+                  <p className="text-xs text-[#E4A6C8] mt-2">— {fav.quote.author}</p>
                 </div>
-                <div className="flex justify-end gap-3 text-xs">
+                <div className="flex justify-end gap-3 text-xs pt-2 border-t border-[#B8A0F5]/12">
                   <button
                     type="button"
-                    onClick={() => handleCopyText(`q-${fav.id}`, `“${fav.quote.text}” — ${fav.quote.author}`)}
-                    className="inline-flex items-center gap-1 text-[#4B443E] cursor-pointer"
+                    onClick={() =>
+                      handleCopyText(`q-${fav.id}`, `“${fav.quote.text}” — ${fav.quote.author}`)
+                    }
+                    className="inline-flex items-center gap-1 text-[#B5B2C5] hover:text-[#F5F2FA] cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     {copiedId === `q-${fav.id}` ? 'Copied' : 'Copy'}
@@ -788,7 +595,7 @@ export const MySpacePage: React.FC = () => {
                       await api.unfavoriteQuote(fav.quote_id);
                       setFavoriteQuotes((prev) => prev.filter((f) => f.id !== fav.id));
                     }}
-                    className="inline-flex items-center gap-1 text-[#8F5558] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[#E4A6C8] cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Remove
@@ -800,97 +607,102 @@ export const MySpacePage: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 5: JOURNAL & LETTERS OVERVIEW */}
-      {tab === 'writing' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="bg-white/90 border border-[#EAE2D6] rounded-3xl p-6 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 font-serif text-lg font-medium">
-                <BookOpen className="w-4 h-4 text-[#6F8D7B]" />
-                Journal Entries
-              </span>
-              <Link to="/journal?tab=notebook" className="text-xs text-[#577362] hover:underline">
-                Open
-              </Link>
+      {/* 5. JOURNAL ENTRIES */}
+      {category === 'journal' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredEntries.length === 0 ? (
+            <div className="md:col-span-3 py-12 text-center mw-card rounded-3xl text-sm text-[#B5B2C5]">
+              No matching journal entries yet.
             </div>
-            {entries.length === 0 ? (
-              <p className="text-xs text-[#968D84]">No entries yet.</p>
-            ) : (
-              entries.slice(0, 6).map((e) => (
-                <Link
-                  key={e.id}
-                  to={`/journal?entry=${e.id}`}
-                  className="block p-3 rounded-2xl bg-[#FAF7F2] hover:bg-[#F4EFE7] transition"
-                >
-                  <p className="text-sm font-medium text-[#2E2925] truncate">
+          ) : (
+            filteredEntries.map((e) => (
+              <Link
+                key={e.id}
+                to={`/journal?entry=${e.id}`}
+                className="mw-card rounded-3xl p-5 hover:border-[#8BCFC1]/35 transition flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center gap-2 text-[#8BCFC1] mb-2">
+                    <BookOpen className="w-4 h-4" />
+                    <span className="text-xs">{formatFriendlyDate(e.updated_at)}</span>
+                  </div>
+                  <h4 className="font-serif text-lg font-medium text-[#F5F2FA] truncate">
                     {e.title || (e.is_quick_vent ? 'Quick Vent' : 'Untitled entry')}
-                  </p>
-                  <p className="text-xs text-[#726961] line-clamp-1">{e.content}</p>
-                </Link>
-              ))
-            )}
-          </div>
-
-          <div className="bg-white/90 border border-[#EAE2D6] rounded-3xl p-6 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 font-serif text-lg font-medium">
-                <MailOpen className="w-4 h-4 text-[#B98386]" />
-                Letters I Never Sent
-              </span>
-              <Link to="/journal?tab=unsent" className="text-xs text-[#7E4D50] hover:underline">
-                Open
+                  </h4>
+                  <p className="text-sm text-[#B5B2C5] line-clamp-3 mt-1">{e.content}</p>
+                </div>
+                <span className="text-xs text-[#8BCFC1]">Open in Journal →</span>
               </Link>
-            </div>
-            {unsentLetters.length === 0 ? (
-              <p className="text-xs text-[#968D84]">No unsent letters yet.</p>
-            ) : (
-              unsentLetters.slice(0, 6).map((l) => (
-                <Link
-                  key={l.id}
-                  to="/journal?tab=unsent"
-                  className="block p-3 rounded-2xl bg-[#FAF7F2] hover:bg-[#F4EFE7] transition"
-                >
-                  <p className="text-sm font-medium text-[#2E2925] truncate">
-                    {l.title || (l.recipient_name ? `To ${l.recipient_name}` : 'Unsent letter')}
-                  </p>
-                  <p className="text-xs text-[#726961] line-clamp-1">{l.content}</p>
-                </Link>
-              ))
-            )}
-          </div>
-
-          <div className="bg-white/90 border border-[#EAE2D6] rounded-3xl p-6 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 font-serif text-lg font-medium">
-                <CalendarClock className="w-4 h-4 text-[#8D81AC]" />
-                Letters to Future Me
-              </span>
-              <Link to="/journal?tab=future" className="text-xs text-[#4E4469] hover:underline">
-                Open
-              </Link>
-            </div>
-            {futureLetters.length === 0 ? (
-              <p className="text-xs text-[#968D84]">No future letters yet.</p>
-            ) : (
-              futureLetters.slice(0, 6).map((l) => (
-                <Link
-                  key={l.id}
-                  to="/journal?tab=future"
-                  className="block p-3 rounded-2xl bg-[#FAF7F2] hover:bg-[#F4EFE7] transition"
-                >
-                  <p className="text-sm font-medium text-[#2E2925] truncate">
-                    {l.title || 'Letter to Future Me'}
-                  </p>
-                  <p className="text-xs text-[#726961]">
-                    {l.is_unlocked ? 'Ready to read' : `Opens ${formatFriendlyDate(l.unlock_date)}`}
-                  </p>
-                </Link>
-              ))
-            )}
-          </div>
+            ))
+          )}
         </div>
       )}
-      </div>
+
+      {/* 6. UNSENT LETTERS */}
+      {category === 'unsent' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredUnsent.length === 0 ? (
+            <div className="md:col-span-3 py-12 text-center mw-card rounded-3xl text-sm text-[#B5B2C5]">
+              No matching unsent letters yet.
+            </div>
+          ) : (
+            filteredUnsent.map((l) => (
+              <Link
+                key={l.id}
+                to="/journal?tab=unsent"
+                className="mw-card rounded-3xl p-5 hover:border-[#E4A6C8]/35 transition flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center gap-2 text-[#E4A6C8] mb-2">
+                    <MailOpen className="w-4 h-4" />
+                    <span className="text-xs">{formatFriendlyDate(l.updated_at)}</span>
+                  </div>
+                  <h4 className="font-serif text-lg font-medium text-[#F5F2FA] truncate">
+                    {l.title || (l.recipient_name ? `To ${l.recipient_name}` : 'Unsent letter')}
+                  </h4>
+                  <p className="text-sm text-[#B5B2C5] line-clamp-3 mt-1">{l.content}</p>
+                </div>
+                <span className="text-xs text-[#E4A6C8]">View in Letters I Never Sent →</span>
+              </Link>
+            ))
+          )}
+        </div>
+      )}
+
+      {/* 7. FUTURE LETTERS */}
+      {category === 'future' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredFuture.length === 0 ? (
+            <div className="md:col-span-3 py-12 text-center mw-card rounded-3xl text-sm text-[#B5B2C5]">
+              No sealed future letters yet.
+            </div>
+          ) : (
+            filteredFuture.map((l) => (
+              <Link
+                key={l.id}
+                to="/journal?tab=future"
+                className="mw-card rounded-3xl p-5 hover:border-[#F0CD83]/35 transition flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center gap-2 text-[#F0CD83] mb-2">
+                    <CalendarClock className="w-4 h-4" />
+                    <span className="text-xs">
+                      {l.is_unlocked ? 'Ready to read' : `Opens ${formatFriendlyDate(l.unlock_date)}`}
+                    </span>
+                  </div>
+                  <h4 className="font-serif text-lg font-medium text-[#F5F2FA] truncate">
+                    {l.title || 'Letter to Future Me'}
+                  </h4>
+                  <p className="text-xs text-[#84819B] mt-1">
+                    {l.is_unlocked ? 'Unlocked and waiting for you' : 'Sealed until its opening date'}
+                  </p>
+                </div>
+                <span className="text-xs text-[#F0CD83]">Open Time Capsules →</span>
+              </Link>
+            ))
+          )}
+        </div>
+      )}
     </div>
   );
 };

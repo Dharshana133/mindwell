@@ -1,19 +1,25 @@
 import React, { useEffect, useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Bell,
   BookOpen,
   Feather,
-  HeartHandshake,
+  Heart,
   Home,
   LogOut,
   Menu,
   MessageCircleHeart,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   Sparkles,
+  Stars,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { MindwellLogo } from './MindwellLogo';
 import { QuickVentModal } from './QuickVentModal';
 
 const NAV_ITEMS = [
@@ -21,20 +27,32 @@ const NAV_ITEMS = [
   { to: '/journal', label: 'Journal', icon: BookOpen },
   { to: '/talk', label: 'Talk it out', icon: MessageCircleHeart },
   { to: '/reminders', label: 'A Little Reminder', icon: Sparkles },
-  { to: '/my-space', label: 'My Space', icon: HeartHandshake },
+  { to: '/little-things', label: 'The Little Things', icon: Stars },
+  { to: '/comfort', label: 'Comfort Corner', icon: Moon },
+  { to: '/my-space', label: 'My Space', icon: Heart },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
+
+const SIDEBAR_COLLAPSED_KEY = 'mindwell_sidebar_collapsed';
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, settings, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+  });
   const [quickVentOpen, setQuickVentOpen] = useState(false);
   const [reminderDismissed, setReminderDismissed] = useState(false);
   const [nowMinutes, setNowMinutes] = useState(() => {
     const now = new Date();
     return now.getHours() * 60 + now.getMinutes();
   });
+
+  useEffect(() => {
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed));
+  }, [collapsed]);
 
   useEffect(() => {
     if (!settings?.daily_reminder_enabled || reminderDismissed) {
@@ -58,153 +76,209 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     navigate('/');
   };
 
-  return (
-    <div className="h-screen w-full overflow-hidden bg-[#FAF7F2] text-[#2E2925] flex flex-col">
-      {/* Top Navigation Bar with Horizontal Tabs */}
-      <header className="shrink-0 border-b border-[#EAE2D6] bg-[#FAF7F2]/95 backdrop-blur-sm z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
-          {/* Left: Brand + Mobile Menu Button */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation"
-              className="lg:hidden p-2 rounded-xl text-[#4B443E] hover:bg-[#F4EFE7]"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <NavLink to="/dashboard" className="flex items-baseline gap-2.5">
-              <span className="font-serif text-xl sm:text-2xl font-medium tracking-tight text-[#2E2925]">
-                Mindwell
-              </span>
-              <span className="hidden xl:inline text-xs text-[#968D84]">
-                A little space for everything you feel.
-              </span>
-            </NavLink>
-          </div>
+  const userInitial = user?.name?.trim().charAt(0).toUpperCase() || 'M';
 
-          {/* Center: Top Navigation Tabs */}
-          <nav className="hidden lg:flex items-center gap-1 bg-[#F4EFE7]/80 p-1 rounded-full border border-[#EAE2D6]">
-            {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap ${
-                    isActive
-                      ? 'bg-[#EEEAF5] text-[#4E4469] shadow-2xs'
-                      : 'text-[#6B635B] hover:text-[#2E2925] hover:bg-white/60'
-                  }`
-                }
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{label}</span>
-              </NavLink>
-            ))}
-          </nav>
+  const renderSidebarContent = (isCompact: boolean, isMobile = false) => (
+    <div className="flex flex-col h-full px-3 py-5">
+      {/* Brand + Collapse Control */}
+      <div className={`flex items-center ${isCompact ? 'justify-center' : 'justify-between px-2'} mb-6`}>
+        <NavLink
+          to="/dashboard"
+          onClick={() => setMobileOpen(false)}
+          className="focus:outline-none rounded-xl"
+          title="Mindwell"
+        >
+          <MindwellLogo compact={isCompact} size="sm" />
+        </NavLink>
 
-          {/* Right: Quick Vent + User + Sign out */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setQuickVentOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E8F0EB] hover:bg-[#D2E1D7] text-[#3B5244] text-xs font-medium transition cursor-pointer"
-            >
-              <Feather className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Just Let Me Write</span>
-            </button>
+        {!isMobile && (
+          <button
+            type="button"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-label={isCompact ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={isCompact ? 'Expand sidebar' : 'Compact sidebar'}
+            className="p-1.5 rounded-lg text-[#B5B2C5] hover:text-[#F5F2FA] hover:bg-[#222440] transition cursor-pointer"
+          >
+            {isCompact ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
+        )}
+      </div>
 
-            {user && (
-              <span className="hidden md:inline text-xs text-[#726961] max-w-[110px] truncate px-1">
-                {user.name}
-              </span>
+      {/* Quick Vent Button */}
+      <button
+        type="button"
+        onClick={() => {
+          setMobileOpen(false);
+          setQuickVentOpen(true);
+        }}
+        title="Just Let Me Write"
+        className={`mb-5 flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#B8A0F5]/20 to-[#E4A6C8]/20 hover:from-[#B8A0F5]/30 hover:to-[#E4A6C8]/30 border border-[#B8A0F5]/30 text-[#F5F2FA] text-xs font-medium transition cursor-pointer ${
+          isCompact ? 'p-2.5 mx-auto' : 'px-3.5 py-2.5 mx-1'
+        }`}
+      >
+        <Feather className="w-4 h-4 text-[#F0CD83] shrink-0" />
+        {!isCompact && <span>Just Let Me Write</span>}
+      </button>
+
+      {/* Primary Navigation */}
+      <nav className="flex-1 space-y-1 overflow-y-auto pr-0.5" aria-label="Main navigation">
+        {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            title={isCompact ? label : undefined}
+            onClick={() => setMobileOpen(false)}
+            className={({ isActive }) =>
+              `group flex items-center ${
+                isCompact ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2.5'
+              } rounded-xl text-sm transition border ${
+                isActive
+                  ? 'bg-[#B8A0F5]/14 border-[#B8A0F5]/28 text-[#F5F2FA] font-medium shadow-xs'
+                  : 'border-transparent text-[#B5B2C5] hover:bg-[#222440]/80 hover:text-[#F5F2FA]'
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <Icon
+                  className={`w-4 h-4 shrink-0 transition ${
+                    isActive ? 'text-[#B8A0F5]' : 'text-[#84819B] group-hover:text-[#B8A0F5]'
+                  }`}
+                />
+                {!isCompact && <span className="truncate">{label}</span>}
+              </>
             )}
+          </NavLink>
+        ))}
+      </nav>
 
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="Sign out"
-              aria-label="Sign out"
-              className="p-2 rounded-full text-[#726961] hover:bg-[#F6E9E9] hover:text-[#8F5558] transition cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+      {/* User Profile + Logout */}
+      <div className="pt-4 mt-4 border-t border-[#B8A0F5]/14 space-y-2">
+        {user && (
+          <div
+            className={`flex items-center ${
+              isCompact ? 'justify-center py-1' : 'gap-2.5 px-2.5 py-2'
+            } rounded-2xl bg-[#1B1D35]/70 border border-[#B8A0F5]/10`}
+          >
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#B8A0F5] to-[#E4A6C8] text-[#10111F] text-xs font-semibold flex items-center justify-center shrink-0">
+              {userInitial}
+            </div>
+            {!isCompact && (
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#F5F2FA] truncate">{user.name}</p>
+                <p className="text-[11px] text-[#84819B] truncate">{user.email}</p>
+              </div>
+            )}
           </div>
-        </div>
-      </header>
+        )}
 
-      {/* Mobile Drawer */}
+        <button
+          type="button"
+          onClick={handleLogout}
+          title="Sign out"
+          className={`w-full flex items-center ${
+            isCompact ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2.5'
+          } rounded-xl text-sm text-[#B5B2C5] hover:bg-[#E4A6C8]/12 hover:text-[#E4A6C8] transition cursor-pointer`}
+        >
+          <LogOut className="w-4 h-4 shrink-0" />
+          {!isCompact && <span>Sign out</span>}
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[var(--mw-bg-main)] text-[var(--mw-text-primary)] flex">
+      {/* Subtle Ambient Night Backdrop */}
+      <div
+        className="fixed inset-0 pointer-events-none opacity-40"
+        style={{
+          background:
+            'radial-gradient(circle at 80% 10%, rgba(184, 160, 245, 0.08), transparent 40%), radial-gradient(circle at 18% 88%, rgba(228, 166, 200, 0.06), transparent 38%)',
+        }}
+      />
+
+      {/* Desktop Collapsible Left Sidebar */}
+      <aside
+        className={`hidden lg:block shrink-0 bg-[var(--mw-bg-sidebar)] border-r border-[#B8A0F5]/14 sticky top-0 h-screen transition-all duration-200 z-20 ${
+          collapsed ? 'w-[76px]' : 'w-64'
+        }`}
+      >
+        {renderSidebarContent(collapsed)}
+      </aside>
+
+      {/* Mobile Slide-Out Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#2E2925]/25 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative w-72 max-w-[85vw] bg-[#FAF7F2] h-full border-r border-[#EAE2D6] shadow-xl z-10 p-5 flex flex-col">
-            <div className="flex items-center justify-between mb-6">
-              <span className="font-serif text-xl font-medium text-[#2E2925]">Mindwell</span>
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close navigation"
-                className="p-2 rounded-full text-[#726961] hover:bg-[#F4EFE7]"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <nav className="flex-1 space-y-1">
-              {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition ${
-                      isActive
-                        ? 'bg-[#EEEAF5] text-[#4E4469] font-medium'
-                        : 'text-[#6B635B] hover:bg-[#F4EFE7] hover:text-[#2E2925]'
-                    }`
-                  }
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{label}</span>
-                </NavLink>
-              ))}
-            </nav>
+          <aside className="relative w-72 max-w-[85vw] bg-[var(--mw-bg-sidebar)] h-full border-r border-[#B8A0F5]/20 shadow-2xl z-10">
             <button
               type="button"
-              onClick={handleLogout}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[#8F5558] hover:bg-[#F6E9E9] transition cursor-pointer"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close navigation"
+              className="absolute top-4 right-4 p-2 rounded-full text-[#B5B2C5] hover:bg-[#222440]"
             >
-              <LogOut className="w-4 h-4" />
-              <span>Sign out</span>
+              <X className="w-5 h-5" />
             </button>
+            {renderSidebarContent(false, true)}
           </aside>
         </div>
       )}
 
-      {showGentleReminder && (
-        <div className="shrink-0 mx-4 sm:mx-6 mt-2.5 px-4 py-2 rounded-2xl bg-[#EEEAF5]/80 border border-[#DDD6EA] flex items-center justify-between gap-3 text-xs text-[#4E4469]">
-          <div className="flex items-center gap-2">
-            <Bell className="w-3.5 h-3.5 shrink-0" />
-            <span>
-              Whenever you feel like it, your quiet space is here for a few honest lines—no pressure at all.
-            </span>
-          </div>
+      {/* Main Content Shell */}
+      <div className="relative flex-1 flex flex-col min-w-0 z-10">
+        {/* Mobile Top Bar */}
+        <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-[#B8A0F5]/14 bg-[var(--mw-bg-sidebar)]/95 sticky top-0 z-30 backdrop-blur-md">
           <button
             type="button"
-            onClick={() => setReminderDismissed(true)}
-            className="underline shrink-0 hover:opacity-80 cursor-pointer"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open navigation"
+            className="p-2 rounded-xl text-[#F5F2FA] hover:bg-[#222440]"
           >
-            Dismiss
+            <Menu className="w-5 h-5" />
           </button>
-        </div>
-      )}
+          <MindwellLogo size="sm" />
+          <button
+            type="button"
+            onClick={() => setQuickVentOpen(true)}
+            className="p-2 rounded-xl bg-[#B8A0F5]/18 text-[#F0CD83]"
+            aria-label="Just Let Me Write"
+          >
+            <Feather className="w-4 h-4" />
+          </button>
+        </header>
 
-      {/* Single-Page Viewport Container (no outer page vertical scroll) */}
-      <main className="flex-1 min-h-0 overflow-hidden px-4 sm:px-6 py-4 max-w-7xl w-full mx-auto flex flex-col">
-        {children}
-      </main>
+        {showGentleReminder && (
+          <div className="mx-4 sm:mx-8 mt-4 px-4 py-3 rounded-2xl bg-[#1B1D35] border border-[#B8A0F5]/25 flex items-center justify-between gap-3 text-xs sm:text-sm text-[#F5F2FA]">
+            <div className="flex items-center gap-2.5">
+              <Bell className="w-4 h-4 text-[#F0CD83] shrink-0" />
+              <span className="text-[#B5B2C5]">
+                Whenever you feel like it, your quiet space is here for a few honest lines—no pressure at all.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setReminderDismissed(true)}
+              className="text-xs text-[#B8A0F5] underline shrink-0 hover:opacity-80 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        <motion.main
+          key={location.pathname}
+          initial={settings?.gentle_animations === false ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: 'easeOut' }}
+          className="flex-1 px-4 sm:px-8 lg:px-10 py-6 sm:py-8 max-w-7xl w-full mx-auto"
+        >
+          {children}
+        </motion.main>
+      </div>
 
       <QuickVentModal
         open={quickVentOpen}

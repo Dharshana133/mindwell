@@ -55,13 +55,13 @@ export const QuickVentModal: React.FC<QuickVentModalProps> = ({ open, onClose, o
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-[#FAF7F2] flex flex-col"
+          className="fixed inset-0 z-50 bg-[#10111F] flex flex-col"
         >
-          <header className="flex items-center justify-between px-6 sm:px-10 py-5 border-b border-[#EAE2D6]/70">
-            <span className="font-serif text-lg text-[#4B443E]">Just Let Me Write</span>
+          <header className="flex items-center justify-between px-6 sm:px-10 py-5 border-b border-[#B8A0F5]/14">
+            <span className="font-serif text-xl text-[#F5F2FA]">Just Let Me Write</span>
             <div className="flex items-center gap-3">
               {confirmDiscard ? (
-                <div className="flex items-center gap-2 bg-[#F6E9E9] px-3 py-1.5 rounded-full text-xs text-[#7E4D50]">
+                <div className="flex items-center gap-2.5 bg-[#E4A6C8]/15 border border-[#E4A6C8]/30 px-3.5 py-1.5 rounded-full text-xs text-[#E4A6C8]">
                   <span>Discard this writing?</span>
                   <button
                     type="button"
@@ -73,7 +73,7 @@ export const QuickVentModal: React.FC<QuickVentModalProps> = ({ open, onClose, o
                   <button
                     type="button"
                     onClick={() => setConfirmDiscard(false)}
-                    className="text-[#4B443E] hover:opacity-80 cursor-pointer"
+                    className="text-[#F5F2FA] hover:opacity-80 cursor-pointer"
                   >
                     Keep
                   </button>
@@ -82,7 +82,7 @@ export const QuickVentModal: React.FC<QuickVentModalProps> = ({ open, onClose, o
                 <button
                   type="button"
                   onClick={handleDiscard}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm text-[#726961] hover:bg-[#F4EFE7] transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm text-[#B5B2C5] hover:bg-[#222440] hover:text-[#F5F2FA] transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                   Discard
@@ -93,7 +93,7 @@ export const QuickVentModal: React.FC<QuickVentModalProps> = ({ open, onClose, o
                 type="button"
                 onClick={handleSave}
                 disabled={saving || !content.trim()}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-sm font-medium bg-[#6F8D7B] text-white hover:bg-[#577362] disabled:opacity-45 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-sm font-medium bg-[#B8A0F5] text-[#10111F] hover:bg-[#C7B3F8] disabled:opacity-45 transition cursor-pointer"
               >
                 <Check className="w-4 h-4" />
                 {saving ? 'Saving...' : 'Save to Journal'}
@@ -103,7 +103,7 @@ export const QuickVentModal: React.FC<QuickVentModalProps> = ({ open, onClose, o
 
           <main className="flex-1 flex flex-col max-w-3xl w-full mx-auto px-6 sm:px-10 py-10">
             {error && (
-              <div className="mb-4 px-4 py-3 rounded-2xl bg-[#F6E9E9] text-[#8F5558] text-sm">
+              <div className="mb-4 px-4 py-3 rounded-2xl bg-[#E4A6C8]/15 border border-[#E4A6C8]/30 text-[#E4A6C8] text-sm">
                 {error}
               </div>
             )}
@@ -115,7 +115,7 @@ export const QuickVentModal: React.FC<QuickVentModalProps> = ({ open, onClose, o
                 if (confirmDiscard) setConfirmDiscard(false);
               }}
               placeholder="Write whatever is on your mind. No prompts, no rules, nothing else here."
-              className="flex-1 w-full resize-none bg-transparent border-0 focus:outline-none text-lg leading-relaxed text-[#2E2925] placeholder:text-[#968D84]"
+              className="flex-1 w-full resize-none bg-transparent border-0 focus:outline-none text-lg leading-relaxed text-[#F5F2FA] placeholder:text-[#84819B]"
             />
           </main>
         </motion.div>

@@ -16,6 +16,7 @@ import {
   Trash2,
   Unlock,
 } from 'lucide-react';
+import { PageHeader } from '../components/PageHeader';
 import { QuickVentModal } from '../components/QuickVentModal';
 import { VoiceJournalPanel } from '../components/VoiceJournalPanel';
 import { api } from '../services/api';
@@ -144,7 +145,7 @@ export const JournalPage: React.FC = () => {
     }
   }, [selectedEntry]);
 
-  // Gentle autosave (updates existing entries or stores local draft for new entries)
+  // Gentle autosave
   useEffect(() => {
     if (autosaveTimer.current) {
       window.clearTimeout(autosaveTimer.current);
@@ -169,7 +170,7 @@ export const JournalPage: React.FC = () => {
         setEntries((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
         setSaveNote('Autosaved');
       } catch {
-        // silent fallback; user can still click Save
+        // silent fallback
       }
     }, 1500);
 
@@ -239,7 +240,7 @@ export const JournalPage: React.FC = () => {
     setSaveNote('Voice note saved');
   };
 
-  // Unsent Letters loading & handlers
+  // Unsent Letters
   const loadUnsent = useCallback(async () => {
     try {
       const list = await api.listUnsentLetters(unsentSearch.trim() || undefined);
@@ -308,7 +309,7 @@ export const JournalPage: React.FC = () => {
     if (selectedUnsentId === id) startNewUnsent();
   };
 
-  // Future Letters loading & handlers
+  // Future Letters
   const loadFuture = useCallback(async () => {
     try {
       const list = await api.listFutureLetters();
@@ -382,104 +383,98 @@ export const JournalPage: React.FC = () => {
   };
 
   return (
-    <div className="h-full min-h-0 flex flex-col gap-3 overflow-hidden">
-      {/* Header & Tabs */}
-      <div className="shrink-0 flex flex-col md:flex-row md:items-center justify-between gap-2">
-        <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-medium text-[#2E2925]">Journal &amp; Letters</h1>
-          <p className="text-xs text-[#726961]">
-            A private notebook—write freely without prompts, ratings, or expectations.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setQuickVentOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E8F0EB] text-[#3B5244] text-xs font-medium hover:bg-[#D2E1D7] transition cursor-pointer"
-          >
-            <Feather className="w-3.5 h-3.5" />
-            Just Let Me Write
-          </button>
-          {activeTab === 'notebook' && (
+    <div className="space-y-6">
+      <PageHeader
+        title="Journal & Letters"
+        subtitle="A private notebook—write freely without prompts, ratings, or expectations."
+        actions={
+          <>
             <button
               type="button"
-              onClick={() => setVoiceOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E7F0F6] text-[#3F5C70] text-xs font-medium hover:bg-[#D0E1ED] transition cursor-pointer"
+              onClick={() => setQuickVentOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#B8A0F5]/20 to-[#E4A6C8]/20 border border-[#B8A0F5]/30 text-[#F5F2FA] text-xs sm:text-sm font-medium hover:from-[#B8A0F5]/30 hover:to-[#E4A6C8]/30 transition cursor-pointer"
             >
-              <Mic className="w-3.5 h-3.5" />
-              Voice Journal
+              <Feather className="w-4 h-4 text-[#F0CD83]" />
+              Just Let Me Write
             </button>
-          )}
-        </div>
-      </div>
+            {activeTab === 'notebook' && (
+              <button
+                type="button"
+                onClick={() => setVoiceOpen((v) => !v)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#8BCFC1]/15 border border-[#8BCFC1]/30 text-[#8BCFC1] text-xs sm:text-sm font-medium hover:bg-[#8BCFC1]/25 transition cursor-pointer"
+              >
+                <Mic className="w-4 h-4" />
+                Voice Journal
+              </button>
+            )}
+          </>
+        }
+      />
 
       {/* Sub-navigation Tabs */}
-      <div className="shrink-0 flex flex-wrap gap-2 border-b border-[#EAE2D6] pb-2.5">
+      <div className="flex flex-wrap gap-2 border-b border-[#B8A0F5]/14 pb-3">
         <button
           type="button"
           onClick={() => switchTab('notebook')}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs transition cursor-pointer ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm transition cursor-pointer ${
             activeTab === 'notebook'
-              ? 'bg-[#2E2925] text-[#FAF7F2] font-medium'
-              : 'bg-[#F4EFE7] text-[#4B443E] hover:bg-[#EAE2D6]'
+              ? 'bg-[#B8A0F5] text-[#10111F] font-semibold'
+              : 'mw-surface text-[#B5B2C5] hover:text-[#F5F2FA]'
           }`}
         >
-          <BookOpen className="w-3.5 h-3.5" />
+          <BookOpen className="w-4 h-4" />
           My Journal
         </button>
         <button
           type="button"
           onClick={() => switchTab('unsent')}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs transition cursor-pointer ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm transition cursor-pointer ${
             activeTab === 'unsent'
-              ? 'bg-[#2E2925] text-[#FAF7F2] font-medium'
-              : 'bg-[#F4EFE7] text-[#4B443E] hover:bg-[#EAE2D6]'
+              ? 'bg-[#E4A6C8] text-[#10111F] font-semibold'
+              : 'mw-surface text-[#B5B2C5] hover:text-[#F5F2FA]'
           }`}
         >
-          <MailOpen className="w-3.5 h-3.5" />
+          <MailOpen className="w-4 h-4" />
           Letters I Never Sent
         </button>
         <button
           type="button"
           onClick={() => switchTab('future')}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs transition cursor-pointer ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm transition cursor-pointer ${
             activeTab === 'future'
-              ? 'bg-[#2E2925] text-[#FAF7F2] font-medium'
-              : 'bg-[#F4EFE7] text-[#4B443E] hover:bg-[#EAE2D6]'
+              ? 'bg-[#F0CD83] text-[#10111F] font-semibold'
+              : 'mw-surface text-[#B5B2C5] hover:text-[#F5F2FA]'
           }`}
         >
-          <CalendarClock className="w-3.5 h-3.5" />
+          <CalendarClock className="w-4 h-4" />
           Letters to Future Me
         </button>
       </div>
 
       {/* TAB 1: NOTEBOOK */}
       {activeTab === 'notebook' && (
-        <div className="flex-1 min-h-0 flex flex-col">
+        <div>
           {voiceOpen && (
-            <div className="shrink-0">
-              <VoiceJournalPanel
-                onSaveAsEntry={handleSaveVoiceEntry}
-                onClose={() => setVoiceOpen(false)}
-              />
-            </div>
+            <VoiceJournalPanel
+              onSaveAsEntry={handleSaveVoiceEntry}
+              onClose={() => setVoiceOpen(false)}
+            />
           )}
 
           {journalError && (
-            <div className="shrink-0 mb-3 p-3 rounded-2xl bg-[#F6E9E9] text-xs text-[#8F5558]">
+            <div className="mb-4 p-3.5 rounded-2xl bg-[#E4A6C8]/12 border border-[#E4A6C8]/30 text-sm text-[#E4A6C8]">
               {journalError}
             </div>
           )}
 
-          <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4">
-            {/* Sidebar List */}
-            <div className="lg:col-span-4 bg-white/85 border border-[#EAE2D6] rounded-3xl p-4 flex flex-col min-h-0 h-full">
-              <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Sidebar Entry Cards */}
+            <div className="lg:col-span-4 mw-card rounded-3xl p-4 flex flex-col max-h-[70vh]">
+              <div className="flex items-center gap-2 mb-3">
                 <button
                   type="button"
                   onClick={startNewEntry}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#6F8D7B] text-white text-sm font-medium hover:bg-[#577362] transition cursor-pointer"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#8BCFC1] text-[#10111F] text-sm font-semibold hover:opacity-90 transition cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   New entry
@@ -488,7 +483,7 @@ export const JournalPage: React.FC = () => {
                   type="button"
                   onClick={() => setSort((s) => (s === 'newest' ? 'oldest' : 'newest'))}
                   title={`Sorted by ${sort}`}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#F4EFE7] text-xs text-[#4B443E] hover:bg-[#EAE2D6] cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl mw-surface text-xs text-[#B5B2C5] hover:text-[#F5F2FA] cursor-pointer"
                 >
                   <ArrowUpDown className="w-3.5 h-3.5" />
                   {sort === 'newest' ? 'Newest' : 'Oldest'}
@@ -496,13 +491,13 @@ export const JournalPage: React.FC = () => {
               </div>
 
               <div className="relative mb-3">
-                <Search className="w-4 h-4 text-[#968D84] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#84819B] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search entries..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-sm focus:outline-none focus:border-[#8D81AC]"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/18 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none focus:border-[#B8A0F5]"
                 />
               </div>
 
@@ -510,11 +505,11 @@ export const JournalPage: React.FC = () => {
                 {loadingEntries ? (
                   <div className="space-y-2">
                     {[1, 2, 3].map((i) => (
-                      <div key={i} className="h-16 rounded-2xl bg-[#F4EFE7] animate-pulse" />
+                      <div key={i} className="h-16 rounded-2xl bg-[#222440] animate-pulse" />
                     ))}
                   </div>
                 ) : entries.length === 0 ? (
-                  <div className="py-10 text-center text-sm text-[#968D84]">
+                  <div className="py-10 text-center text-sm text-[#84819B]">
                     {search ? 'No matching entries found.' : 'No entries yet. Start whenever you are ready.'}
                   </div>
                 ) : (
@@ -525,16 +520,16 @@ export const JournalPage: React.FC = () => {
                       onClick={() => setSelectedEntryId(entry.id)}
                       className={`w-full text-left p-3.5 rounded-2xl border transition cursor-pointer ${
                         selectedEntryId === entry.id
-                          ? 'bg-[#E8F0EB]/70 border-[#D2E1D7]'
-                          : 'bg-[#FAF7F2] border-transparent hover:bg-[#F4EFE7]'
+                          ? 'bg-[#B8A0F5]/14 border-[#B8A0F5]/35'
+                          : 'bg-[#222440]/60 border-transparent hover:bg-[#222440]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="font-medium text-sm text-[#2E2925] truncate">
+                        <span className="font-medium text-sm text-[#F5F2FA] truncate">
                           {entry.title || (entry.is_quick_vent ? 'Quick Vent' : 'Untitled entry')}
                         </span>
                         {entry.source !== 'journal' && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/80 text-[#726961] shrink-0">
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#1B1D35] text-[#8BCFC1] border border-[#8BCFC1]/20 shrink-0">
                             {entry.source === 'quick_vent'
                               ? 'vent'
                               : entry.source === 'voice'
@@ -543,8 +538,8 @@ export const JournalPage: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-[#726961] line-clamp-2">{entry.content}</p>
-                      <p className="text-[11px] text-[#968D84] mt-1.5">
+                      <p className="text-xs text-[#B5B2C5] line-clamp-2">{entry.content}</p>
+                      <p className="text-[11px] text-[#84819B] mt-1.5">
                         {formatFriendlyDate(entry.created_at)}
                       </p>
                     </button>
@@ -553,10 +548,10 @@ export const JournalPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Notebook Editor */}
-            <div className="lg:col-span-8 bg-white/90 border border-[#EAE2D6] rounded-3xl p-5 sm:p-6 flex flex-col min-h-0 h-full">
-              <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EAE2D6]/70">
-                <div className="text-xs text-[#968D84] space-y-0.5">
+            {/* Distraction-free Notebook Editor */}
+            <div className="lg:col-span-8 mw-card rounded-3xl p-6 sm:p-8 flex flex-col min-h-[62vh]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#B8A0F5]/14">
+                <div className="text-xs text-[#84819B] space-y-0.5">
                   {selectedEntry ? (
                     <>
                       <p>Created: {formatFriendlyDateTime(selectedEntry.created_at)}</p>
@@ -569,7 +564,7 @@ export const JournalPage: React.FC = () => {
 
                 <div className="flex flex-wrap items-center gap-2">
                   {saveNote && (
-                    <span className="text-xs text-[#577362] bg-[#E8F0EB] px-3 py-1 rounded-full">
+                    <span className="text-xs text-[#8BCFC1] bg-[#8BCFC1]/12 border border-[#8BCFC1]/25 px-3 py-1 rounded-full">
                       {saveNote}
                     </span>
                   )}
@@ -578,16 +573,16 @@ export const JournalPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShareModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#EEEAF5] text-[#4E4469] text-xs font-medium hover:bg-[#DDD6EA] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#B8A0F5]/15 border border-[#B8A0F5]/30 text-[#B8A0F5] text-xs font-medium hover:bg-[#B8A0F5]/25 transition cursor-pointer"
                     >
                       <MessageCircleHeart className="w-3.5 h-3.5" />
-                      Share this entry with Talk it out
+                      Share with Talk it out
                     </button>
                   )}
 
                   {selectedEntry &&
                     (confirmDeleteEntry ? (
-                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F6E9E9] text-xs text-[#8F5558]">
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#E4A6C8]/15 border border-[#E4A6C8]/30 text-xs text-[#E4A6C8]">
                         <span>Delete?</span>
                         <button
                           type="button"
@@ -599,7 +594,7 @@ export const JournalPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteEntry(false)}
-                          className="cursor-pointer"
+                          className="text-[#F5F2FA] cursor-pointer"
                         >
                           No
                         </button>
@@ -609,7 +604,7 @@ export const JournalPage: React.FC = () => {
                         type="button"
                         onClick={() => setConfirmDeleteEntry(true)}
                         aria-label="Delete entry"
-                        className="p-2 rounded-full text-[#968D84] hover:bg-[#F6E9E9] hover:text-[#8F5558] transition cursor-pointer"
+                        className="p-2 rounded-full text-[#84819B] hover:bg-[#E4A6C8]/15 hover:text-[#E4A6C8] transition cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -619,7 +614,7 @@ export const JournalPage: React.FC = () => {
                     type="button"
                     onClick={handleSaveEntry}
                     disabled={savingEntry || !editorContent.trim()}
-                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#6F8D7B] text-white text-sm font-medium hover:bg-[#577362] disabled:opacity-45 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#8BCFC1] text-[#10111F] text-sm font-semibold hover:opacity-90 disabled:opacity-45 transition cursor-pointer"
                   >
                     <Check className="w-4 h-4" />
                     {savingEntry ? 'Saving...' : 'Save'}
@@ -635,7 +630,7 @@ export const JournalPage: React.FC = () => {
                   setSaveNote(null);
                 }}
                 placeholder="Optional title..."
-                className="mt-5 font-serif text-2xl font-medium bg-transparent border-0 focus:outline-none text-[#2E2925] placeholder:text-[#B0A79E]"
+                className="mt-5 font-serif text-2xl sm:text-3xl font-medium bg-transparent border-0 focus:outline-none text-[#F5F2FA] placeholder:text-[#84819B]"
               />
 
               <textarea
@@ -645,7 +640,7 @@ export const JournalPage: React.FC = () => {
                   setSaveNote(null);
                 }}
                 placeholder="Begin wherever you are..."
-                className="mt-3 flex-1 min-h-0 w-full resize-none bg-transparent border-0 focus:outline-none text-base leading-relaxed text-[#2E2925] placeholder:text-[#B0A79E]"
+                className="mt-4 flex-1 w-full resize-none bg-transparent border-0 focus:outline-none text-base leading-relaxed text-[#F5F2FA] placeholder:text-[#84819B] min-h-[320px]"
               />
             </div>
           </div>
@@ -654,39 +649,39 @@ export const JournalPage: React.FC = () => {
 
       {/* TAB 2: LETTERS I NEVER SENT */}
       {activeTab === 'unsent' && (
-        <div className="flex-1 min-h-0 flex flex-col gap-3">
-          <div className="shrink-0 p-3 rounded-2xl bg-[#F6E9E9]/60 border border-[#ECD4D5] text-xs text-[#6E494B] flex items-center gap-2">
-            <Lock className="w-3.5 h-3.5 shrink-0" />
+        <div className="space-y-4">
+          <div className="p-4 rounded-2xl bg-[#E4A6C8]/10 border border-[#E4A6C8]/25 text-xs sm:text-sm text-[#E4A6C8] flex items-center gap-2.5">
+            <Lock className="w-4 h-4 shrink-0" />
             <span>
               <strong>Letters I Never Sent</strong> stay completely private inside your Mindwell space. They are never sent to anyone.
             </span>
           </div>
 
-          <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-4 bg-white/85 border border-[#EAE2D6] rounded-3xl p-4 flex flex-col gap-3 min-h-0 h-full">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-4 mw-card rounded-3xl p-4 space-y-3">
               <button
                 type="button"
                 onClick={startNewUnsent}
-                className="shrink-0 w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#B98386] text-white text-sm font-medium hover:bg-[#9C696C] transition cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#E4A6C8] text-[#10111F] text-sm font-semibold hover:opacity-90 transition cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Write an unsent letter
               </button>
 
-              <div className="shrink-0 relative">
-                <Search className="w-4 h-4 text-[#968D84] absolute left-3 top-1/2 -translate-y-1/2" />
+              <div className="relative">
+                <Search className="w-4 h-4 text-[#84819B] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={unsentSearch}
                   onChange={(e) => setUnsentSearch(e.target.value)}
                   placeholder="Search letters..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-sm focus:outline-none"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/18 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none"
                 />
               </div>
 
-              <div className="flex-1 min-h-0 space-y-2 overflow-y-auto pr-1">
+              <div className="space-y-2 max-h-[55vh] overflow-y-auto pr-1">
                 {unsentLetters.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-[#968D84]">No unsent letters yet.</p>
+                  <p className="py-8 text-center text-sm text-[#84819B]">No unsent letters yet.</p>
                 ) : (
                   unsentLetters.map((letter) => (
                     <div
@@ -694,12 +689,12 @@ export const JournalPage: React.FC = () => {
                       onClick={() => selectUnsent(letter)}
                       className={`p-3.5 rounded-2xl border cursor-pointer transition ${
                         selectedUnsentId === letter.id
-                          ? 'bg-[#F6E9E9]/70 border-[#ECD4D5]'
-                          : 'bg-[#FAF7F2] border-transparent hover:bg-[#F4EFE7]'
+                          ? 'bg-[#E4A6C8]/14 border-[#E4A6C8]/35'
+                          : 'bg-[#222440]/60 border-transparent hover:bg-[#222440]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium text-sm text-[#2E2925] truncate">
+                        <span className="font-medium text-sm text-[#F5F2FA] truncate">
                           {letter.title || (letter.recipient_name ? `To ${letter.recipient_name}` : 'Unsent letter')}
                         </span>
                         <button
@@ -708,17 +703,17 @@ export const JournalPage: React.FC = () => {
                             e.stopPropagation();
                             handleDeleteUnsent(letter.id);
                           }}
-                          className="p-1 text-[#968D84] hover:text-[#8F5558] cursor-pointer"
+                          className="p-1 text-[#84819B] hover:text-[#E4A6C8] cursor-pointer"
                           aria-label="Delete unsent letter"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                      <p className="text-[11px] text-[#7E4D50] mt-0.5">
+                      <p className="text-[11px] text-[#E4A6C8] mt-0.5">
                         {RECIPIENT_LABELS[letter.recipient_type] || 'Private'}
                         {letter.recipient_name ? ` • ${letter.recipient_name}` : ''}
                       </p>
-                      <p className="text-xs text-[#726961] line-clamp-2 mt-1">{letter.content}</p>
+                      <p className="text-xs text-[#B5B2C5] line-clamp-2 mt-1">{letter.content}</p>
                     </div>
                   ))
                 )}
@@ -727,15 +722,15 @@ export const JournalPage: React.FC = () => {
 
             <form
               onSubmit={handleSaveUnsent}
-              className="lg:col-span-8 bg-white/90 border border-[#EAE2D6] rounded-3xl p-5 sm:p-6 flex flex-col gap-3 min-h-0 h-full"
+              className="lg:col-span-8 mw-card rounded-3xl p-6 sm:p-8 space-y-4"
             >
-              <div className="shrink-0 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#726961] mb-1">Who is this for?</label>
+                  <label className="block text-xs font-medium text-[#B5B2C5] mb-1.5">Who is this for?</label>
                   <select
                     value={unsentRecipientType}
                     onChange={(e) => setUnsentRecipientType(e.target.value as RecipientType)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-sm focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] focus:outline-none"
                   >
                     {Object.entries(RECIPIENT_LABELS).map(([key, label]) => (
                       <option key={key} value={key}>
@@ -745,7 +740,7 @@ export const JournalPage: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#726961] mb-1">
+                  <label className="block text-xs font-medium text-[#B5B2C5] mb-1.5">
                     Recipient name (optional)
                   </label>
                   <input
@@ -753,7 +748,7 @@ export const JournalPage: React.FC = () => {
                     value={unsentRecipientName}
                     onChange={(e) => setUnsentRecipientName(e.target.value)}
                     placeholder="e.g., Alex, Younger Me"
-                    className="w-full px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-sm focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none"
                   />
                 </div>
               </div>
@@ -763,23 +758,24 @@ export const JournalPage: React.FC = () => {
                 value={unsentTitle}
                 onChange={(e) => setUnsentTitle(e.target.value)}
                 placeholder="Optional letter title..."
-                className="shrink-0 w-full font-serif text-xl bg-transparent border-b border-[#EAE2D6] pb-2 focus:outline-none"
+                className="w-full font-serif text-2xl bg-transparent border-b border-[#B8A0F5]/16 pb-2 text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none"
               />
 
               <textarea
+                rows={11}
                 required
                 value={unsentContent}
                 onChange={(e) => setUnsentContent(e.target.value)}
                 placeholder="Write everything you wish you could say—or needed to let out..."
-                className="flex-1 min-h-0 w-full resize-none bg-transparent border-0 focus:outline-none text-base leading-relaxed"
+                className="w-full resize-none bg-transparent border-0 focus:outline-none text-base leading-relaxed text-[#F5F2FA] placeholder:text-[#84819B]"
               />
 
-              <div className="shrink-0 flex items-center justify-between pt-2">
-                <span className="text-xs text-[#577362]">{unsentStatus || ''}</span>
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-xs text-[#8BCFC1]">{unsentStatus || ''}</span>
                 <button
                   type="submit"
                   disabled={savingUnsent || !unsentContent.trim()}
-                  className="px-5 py-2 rounded-full bg-[#B98386] text-white text-sm font-medium hover:bg-[#9C696C] disabled:opacity-50 cursor-pointer"
+                  className="px-6 py-2.5 rounded-full bg-[#E4A6C8] text-[#10111F] text-sm font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer"
                 >
                   {savingUnsent ? 'Saving...' : selectedUnsentId ? 'Update Letter' : 'Save Privately'}
                 </button>
@@ -791,14 +787,14 @@ export const JournalPage: React.FC = () => {
 
       {/* TAB 3: LETTERS TO FUTURE ME */}
       {activeTab === 'future' && (
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form
             onSubmit={handleSealFutureLetter}
-            className="lg:col-span-7 bg-white/90 border border-[#EAE2D6] rounded-3xl p-5 sm:p-6 flex flex-col gap-3 min-h-0 h-full"
+            className="lg:col-span-7 mw-card rounded-3xl p-6 sm:p-8 space-y-4"
           >
-            <div className="shrink-0">
-              <h2 className="font-serif text-xl font-medium text-[#2E2925]">Write to Future You</h2>
-              <p className="text-xs text-[#726961] mt-0.5">
+            <div>
+              <h2 className="font-serif text-2xl font-medium text-[#F5F2FA]">Write to Future You</h2>
+              <p className="text-xs sm:text-sm text-[#B5B2C5] mt-1">
                 Seal a note today and open it when its date arrives. Mindwell never sends emails automatically.
               </p>
             </div>
@@ -808,11 +804,11 @@ export const JournalPage: React.FC = () => {
               value={futureTitle}
               onChange={(e) => setFutureTitle(e.target.value)}
               placeholder="Optional title for future you..."
-              className="shrink-0 w-full px-4 py-2 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-sm focus:outline-none"
+              className="w-full px-4 py-2.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none"
             />
 
-            <div className="shrink-0">
-              <label className="block text-xs font-medium text-[#726961] mb-1.5">
+            <div>
+              <label className="block text-xs font-medium text-[#B5B2C5] mb-2">
                 When should this letter open?
               </label>
               <div className="flex flex-wrap gap-2">
@@ -827,10 +823,10 @@ export const JournalPage: React.FC = () => {
                     key={opt.id}
                     type="button"
                     onClick={() => setFuturePreset(opt.id as typeof futurePreset)}
-                    className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
                       futurePreset === opt.id
-                        ? 'bg-[#8D81AC] text-white'
-                        : 'bg-[#F4EFE7] text-[#4B443E] hover:bg-[#EAE2D6]'
+                        ? 'bg-[#F0CD83] text-[#10111F] font-semibold'
+                        : 'mw-surface text-[#B5B2C5] hover:text-[#F5F2FA]'
                     }`}
                   >
                     {opt.label}
@@ -843,25 +839,26 @@ export const JournalPage: React.FC = () => {
                   value={futureCustomDate}
                   onChange={(e) => setFutureCustomDate(e.target.value)}
                   min={new Date(Date.now() + 86400000).toISOString().split('T')[0]}
-                  className="mt-2 px-3.5 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-sm"
+                  className="mt-3 px-3.5 py-2 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA]"
                 />
               )}
             </div>
 
             <textarea
+              rows={9}
               required
               value={futureContent}
               onChange={(e) => setFutureContent(e.target.value)}
               placeholder="Dear future me..."
-              className="flex-1 min-h-0 w-full resize-none p-4 rounded-2xl bg-[#FAF7F2] border border-[#EAE2D6] text-base leading-relaxed focus:outline-none focus:border-[#8D81AC]"
+              className="w-full p-4 rounded-2xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-base leading-relaxed text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none focus:border-[#F0CD83]"
             />
 
-            <div className="shrink-0 flex items-center justify-between">
-              <span className="text-xs text-[#577362]">{futureStatus || ''}</span>
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-[#8BCFC1]">{futureStatus || ''}</span>
               <button
                 type="submit"
                 disabled={savingFuture || !futureContent.trim()}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#8D81AC] text-white text-sm font-medium hover:bg-[#726791] disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#F0CD83] text-[#10111F] text-sm font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 {savingFuture ? 'Sealing...' : 'Seal Letter'}
@@ -869,13 +866,11 @@ export const JournalPage: React.FC = () => {
             </div>
           </form>
 
-          <div className="lg:col-span-5 min-h-0 h-full overflow-y-auto space-y-4 pr-1">
-            <div className="bg-white/85 border border-[#EAE2D6] rounded-3xl p-6">
-              <h3 className="font-serif text-lg font-medium text-[#2E2925] mb-4">Your Time Capsules</h3>
+          <div className="lg:col-span-5 space-y-4">
+            <div className="mw-card rounded-3xl p-6">
+              <h3 className="font-serif text-xl font-medium text-[#F5F2FA] mb-4">Your Time Capsules</h3>
               {futureLetters.length === 0 ? (
-                <p className="text-sm text-[#968D84] py-6 text-center">
-                  No future letters sealed yet.
-                </p>
+                <p className="text-sm text-[#84819B] py-6 text-center">No future letters sealed yet.</p>
               ) : (
                 <div className="space-y-3">
                   {futureLetters.map((letter) => (
@@ -883,22 +878,22 @@ export const JournalPage: React.FC = () => {
                       key={letter.id}
                       className={`p-4 rounded-2xl border ${
                         letter.is_unlocked
-                          ? 'bg-[#E8F0EB]/60 border-[#D2E1D7]'
-                          : 'bg-[#FAF7F2] border-[#EAE2D6]'
+                          ? 'bg-[#8BCFC1]/12 border-[#8BCFC1]/30'
+                          : 'mw-surface'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2.5">
                           {letter.is_unlocked ? (
-                            <Unlock className="w-4 h-4 text-[#577362]" />
+                            <Unlock className="w-4 h-4 text-[#8BCFC1]" />
                           ) : (
-                            <Lock className="w-4 h-4 text-[#8D81AC]" />
+                            <Lock className="w-4 h-4 text-[#F0CD83]" />
                           )}
                           <div>
-                            <p className="text-sm font-medium text-[#2E2925]">
+                            <p className="text-sm font-medium text-[#F5F2FA]">
                               {letter.title || 'Letter to Future Me'}
                             </p>
-                            <p className="text-xs text-[#726961]">
+                            <p className="text-xs text-[#B5B2C5]">
                               {letter.is_unlocked
                                 ? `Opened on ${formatFriendlyDate(letter.unlock_date)}`
                                 : `Opens ${formatFriendlyDate(letter.unlock_date)} (${daysUntil(
@@ -911,7 +906,7 @@ export const JournalPage: React.FC = () => {
                           type="button"
                           onClick={() => handleDeleteFuture(letter.id)}
                           aria-label="Delete future letter"
-                          className="p-1 text-[#968D84] hover:text-[#8F5558] cursor-pointer"
+                          className="p-1 text-[#84819B] hover:text-[#E4A6C8] cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -921,7 +916,7 @@ export const JournalPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setOpenedFutureLetter(letter)}
-                          className="mt-3 text-xs font-medium text-[#3B5244] underline cursor-pointer"
+                          className="mt-3 text-xs font-medium text-[#8BCFC1] underline cursor-pointer"
                         >
                           Read letter
                         </button>
@@ -933,23 +928,23 @@ export const JournalPage: React.FC = () => {
             </div>
 
             {openedFutureLetter && (
-              <div className="bg-white border border-[#D2E1D7] rounded-3xl p-6 space-y-2">
+              <div className="mw-card border-[#8BCFC1]/35 rounded-3xl p-6 space-y-2">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-serif text-lg font-medium">
+                  <h4 className="font-serif text-xl font-medium text-[#F5F2FA]">
                     {openedFutureLetter.title || 'Letter to Future Me'}
                   </h4>
                   <button
                     type="button"
                     onClick={() => setOpenedFutureLetter(null)}
-                    className="text-xs text-[#726961] hover:underline cursor-pointer"
+                    className="text-xs text-[#B5B2C5] hover:underline cursor-pointer"
                   >
                     Close
                   </button>
                 </div>
-                <p className="text-xs text-[#968D84]">
+                <p className="text-xs text-[#84819B]">
                   Written on {formatFriendlyDate(openedFutureLetter.created_at)}
                 </p>
-                <p className="text-sm leading-relaxed text-[#2E2925] whitespace-pre-wrap pt-2">
+                <p className="text-sm leading-relaxed text-[#F5F2FA] whitespace-pre-wrap pt-2">
                   {openedFutureLetter.content}
                 </p>
               </div>
@@ -960,23 +955,23 @@ export const JournalPage: React.FC = () => {
 
       {/* Explicit Share with Talk it out Modal */}
       {shareModalOpen && selectedEntry && (
-        <div className="fixed inset-0 z-50 bg-[#2E2925]/35 backdrop-blur-[2px] flex items-center justify-center p-4">
-          <div className="bg-[#FAF7F2] border border-[#EAE2D6] rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-4 shadow-xl">
-            <h3 className="font-serif text-xl font-medium text-[#2E2925]">
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="mw-card rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-4">
+            <h3 className="font-serif text-2xl font-medium text-[#F5F2FA]">
               Share this entry with Talk it out?
             </h3>
-            <p className="text-sm text-[#6B635B] leading-relaxed">
+            <p className="text-sm text-[#B5B2C5] leading-relaxed">
               Mindwell never sends your journal to the AI automatically. Only the specific entry previewed below will be included when you send your next message in Talk it out:
             </p>
-            <div className="p-4 rounded-2xl bg-white border border-[#EAE2D6] max-h-44 overflow-y-auto text-sm text-[#4B443E]">
+            <div className="p-4 rounded-2xl mw-surface max-h-44 overflow-y-auto text-sm text-[#F5F2FA]">
               {selectedEntry.title && <p className="font-medium mb-1">{selectedEntry.title}</p>}
-              <p className="whitespace-pre-wrap">{selectedEntry.content}</p>
+              <p className="whitespace-pre-wrap text-[#B5B2C5]">{selectedEntry.content}</p>
             </div>
             <div className="flex justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setShareModalOpen(false)}
-                className="px-4 py-2 rounded-full text-sm text-[#726961] hover:bg-[#F4EFE7] cursor-pointer"
+                className="px-4 py-2 rounded-full text-sm text-[#B5B2C5] hover:bg-[#222440] cursor-pointer"
               >
                 Cancel
               </button>
@@ -986,7 +981,7 @@ export const JournalPage: React.FC = () => {
                   setShareModalOpen(false);
                   navigate(`/talk?shareEntryId=${selectedEntry.id}`);
                 }}
-                className="px-5 py-2 rounded-full bg-[#8D81AC] text-white text-sm font-medium hover:bg-[#726791] cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[#B8A0F5] text-[#10111F] text-sm font-semibold hover:bg-[#C7B3F8] cursor-pointer"
               >
                 Confirm &amp; Open Talk it out
               </button>

@@ -1,55 +1,96 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Lora", Georgia, Cambria, "Times New Roman", serif;
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
 
-  --color-cream-50: #FAF7F2;
-  --color-cream-100: #F4EFE7;
-  --color-cream-200: #EAE2D6;
+:root,
+[data-theme="midnight"] {
+  --mw-bg-main: #10111F;
+  --mw-bg-sidebar: #15162A;
+  --mw-bg-card: #1B1D35;
+  --mw-bg-surface: #222440;
+  --mw-bg-elevated: #282B4B;
 
-  --color-lavender-100: #EEEAF5;
-  --color-lavender-200: #DDD6EA;
-  --color-lavender-500: #8D81AC;
-  --color-lavender-600: #726791;
+  --mw-accent-lavender: #B8A0F5;
+  --mw-accent-rose: #E4A6C8;
+  --mw-accent-gold: #F0CD83;
+  --mw-accent-teal: #8BCFC1;
 
-  --color-sage-100: #E8F0EB;
-  --color-sage-200: #D2E1D7;
-  --color-sage-500: #6F8D7B;
-  --color-sage-600: #577362;
+  --mw-text-primary: #F5F2FA;
+  --mw-text-secondary: #B5B2C5;
+  --mw-text-muted: #84819B;
 
-  --color-rose-100: #F6E9E9;
-  --color-rose-200: #ECD4D5;
-  --color-rose-500: #B98386;
-  --color-rose-600: #9C696C;
+  --mw-border: rgba(184, 160, 245, 0.14);
+  --mw-border-strong: rgba(184, 160, 245, 0.28);
+  --mw-shadow: 0 14px 36px -14px rgba(4, 5, 16, 0.65);
+}
 
-  --color-sky-100: #E7F0F6;
-  --color-sky-200: #D0E1ED;
-  --color-sky-500: #7091AA;
-  --color-sky-600: #58778E;
+[data-theme="twilight"] {
+  --mw-bg-main: #141726;
+  --mw-bg-sidebar: #191D30;
+  --mw-bg-card: #20253D;
+  --mw-bg-surface: #282E4A;
+  --mw-bg-elevated: #313859;
 
-  --color-ink-900: #2E2925;
-  --color-ink-700: #4B443E;
-  --color-ink-500: #726961;
-  --color-ink-400: #968D84;
+  --mw-accent-lavender: #C3AEFA;
+  --mw-accent-rose: #E9B3D1;
+  --mw-accent-gold: #F2D492;
+  --mw-accent-teal: #95D7C9;
+
+  --mw-text-primary: #F7F5FC;
+  --mw-text-secondary: #C1BED1;
+  --mw-text-muted: #8E8BA6;
+
+  --mw-border: rgba(195, 174, 250, 0.16);
+  --mw-border-strong: rgba(195, 174, 250, 0.32);
+  --mw-shadow: 0 14px 36px -14px rgba(6, 8, 22, 0.6);
 }
 
 @layer base {
+  html {
+    background-color: var(--mw-bg-main);
+    color: var(--mw-text-primary);
+  }
+
   body {
     font-family: var(--font-sans);
-    background-color: #FAF7F2;
-    color: #2E2925;
+    background-color: var(--mw-bg-main);
+    color: var(--mw-text-primary);
+    overflow-x: hidden;
   }
 
   h1, h2, h3, .font-serif {
     font-family: var(--font-serif);
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--mw-accent-lavender);
+    outline-offset: 2px;
+  }
 }
 
-/* Soft, unobtrusive scrollbars */
+/* Reusable semantic surfaces */
+.mw-card {
+  background-color: var(--mw-bg-card);
+  border: 1px solid var(--mw-border);
+  box-shadow: var(--mw-shadow);
+}
+
+.mw-surface {
+  background-color: var(--mw-bg-surface);
+  border: 1px solid var(--mw-border);
+}
+
+/* Subtle custom scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -57,10 +98,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(150, 141, 132, 0.3);
+  background: rgba(184, 160, 245, 0.22);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(150, 141, 132, 0.5);
+  background: rgba(184, 160, 245, 0.4);
 }

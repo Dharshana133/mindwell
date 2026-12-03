@@ -151,6 +151,7 @@ export interface UserSettings {
 
 export interface DashboardData {
   recent_entries: JournalEntry[];
+  recent_memories: SavedMemory[];
   saved_comfort_message: SavedAIResponse | null;
   daily_quote: Quote | null;
   settings: UserSettings | null;

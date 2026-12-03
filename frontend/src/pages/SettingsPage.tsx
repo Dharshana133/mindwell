@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Check, Shield, Trash2 } from 'lucide-react';
+import { Bell, Check, LogOut, Palette, Shield, Trash2, User as UserIcon } from 'lucide-react';
+import { PageHeader } from '../components/PageHeader';
 import { useAuth } from '../context/AuthContext';
+import { useTheme, type MindwellTheme } from '../context/ThemeContext';
 import { api } from '../services/api';
 import type { ChatMode } from '../types';
 
 export const SettingsPage: React.FC = () => {
   const { user, settings, refreshUser, setSettings, logout } = useAuth();
+  const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
 
   const [name, setName] = useState(user?.name || '');
@@ -19,7 +22,6 @@ export const SettingsPage: React.FC = () => {
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Account deletion state
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteConfirm, setDeleteConfirm] = useState('');
@@ -58,6 +60,11 @@ export const SettingsPage: React.FC = () => {
     }
   };
 
+  const handleLogout = async () => {
+    await logout();
+    navigate('/');
+  };
+
   const handleDeleteAccount = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -77,63 +84,67 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="h-full min-h-0 flex flex-col gap-4 overflow-hidden">
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-medium text-[#2E2925]">Settings</h1>
-          <p className="text-xs text-[#726961]">
-            Shape Mindwell to feel comfortable and unhurried for you.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          {error && <span className="text-xs text-[#8F5558] bg-[#F6E9E9] px-3 py-1.5 rounded-full">{error}</span>}
-          {savedMsg && (
-            <span className="text-xs text-[#3B5244] bg-[#E8F0EB] px-3 py-1.5 rounded-full inline-flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5" />
-              {savedMsg}
-            </span>
-          )}
-        </div>
-      </div>
+    <div className="max-w-5xl space-y-6">
+      <PageHeader
+        title="Settings"
+        subtitle="Shape Mindwell to feel comfortable, private, and unhurried for you."
+      />
 
-      <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-2 gap-4 content-start">
-        <form onSubmit={handleSaveSettings} className="space-y-4">
-          {/* Profile */}
-          <section className="bg-white/90 border border-[#EAE2D6] rounded-3xl p-5 space-y-3">
-            <h2 className="font-serif text-lg font-medium text-[#2E2925]">Personal Profile</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {error && (
+        <div className="p-3.5 rounded-2xl bg-[#E4A6C8]/12 border border-[#E4A6C8]/30 text-sm text-[#E4A6C8]">
+          {error}
+        </div>
+      )}
+      {savedMsg && (
+        <div className="p-3.5 rounded-2xl bg-[#8BCFC1]/14 border border-[#8BCFC1]/30 text-sm text-[#8BCFC1] flex items-center gap-2">
+          <Check className="w-4 h-4" />
+          {savedMsg}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form onSubmit={handleSaveSettings} className="lg:col-span-7 space-y-6">
+          {/* Profile Settings */}
+          <section className="mw-card rounded-3xl p-6 space-y-4">
+            <div className="flex items-center gap-2">
+              <UserIcon className="w-4 h-4 text-[#B8A0F5]" />
+              <h2 className="font-serif text-xl font-medium text-[#F5F2FA]">Profile Settings</h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#726961] mb-1">Display Name</label>
+                <label className="block text-xs font-medium text-[#B5B2C5] mb-1.5">Display Name</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-sm focus:outline-none focus:border-[#8D81AC]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] focus:outline-none focus:border-[#B8A0F5]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#726961] mb-1">Email</label>
+                <label className="block text-xs font-medium text-[#B5B2C5] mb-1.5">Email</label>
                 <input
                   type="email"
                   value={user?.email || ''}
                   disabled
-                  className="w-full px-3.5 py-2 rounded-xl bg-[#F4EFE7] border border-[#EAE2D6] text-sm text-[#968D84]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#15162A] border border-[#B8A0F5]/12 text-sm text-[#84819B]"
                 />
               </div>
             </div>
           </section>
 
-          {/* Gentle Reminders */}
-          <section className="bg-white/90 border border-[#EAE2D6] rounded-3xl p-5 space-y-3">
+          {/* Reminder Preferences */}
+          <section className="mw-card rounded-3xl p-6 space-y-4">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-[#8D81AC]" />
-                  <h2 className="font-serif text-lg font-medium text-[#2E2925]">Gentle Reminders</h2>
+                  <Bell className="w-4 h-4 text-[#F0CD83]" />
+                  <h2 className="font-serif text-xl font-medium text-[#F5F2FA]">
+                    Reminder Preferences
+                  </h2>
                 </div>
-                <p className="text-xs text-[#726961] mt-1">
-                  Off by default. Shows a quiet, optional note around your chosen time—no streaks or missed-day warnings.
+                <p className="text-xs text-[#B5B2C5] mt-1">
+                  Off by default. Shows a quiet, optional note around your chosen time—never streaks or missed-day warnings.
                 </p>
               </div>
               <label className="inline-flex items-center cursor-pointer shrink-0">
@@ -143,36 +154,83 @@ export const SettingsPage: React.FC = () => {
                   onChange={(e) => setReminderEnabled(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-[#EAE2D6] rounded-full peer peer-checked:bg-[#6F8D7B] relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5" />
+                <div className="w-11 h-6 bg-[#222440] border border-[#B8A0F5]/25 rounded-full peer peer-checked:bg-[#B8A0F5] relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-[#F5F2FA] after:rounded-full after:h-4.5 after:w-4.5 after:transition-all peer-checked:after:translate-x-5" />
               </label>
             </div>
 
             {reminderEnabled && (
               <div className="flex items-center gap-3 pt-1">
-                <label className="text-xs font-medium text-[#726961]">Preferred quiet time:</label>
+                <label className="text-xs font-medium text-[#B5B2C5]">Preferred quiet time:</label>
                 <input
                   type="time"
                   value={reminderTime}
                   onChange={(e) => setReminderTime(e.target.value)}
-                  className="px-3 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6] text-xs"
+                  className="px-3.5 py-1.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA]"
                 />
               </div>
             )}
           </section>
 
-          {/* Preferences */}
-          <section className="bg-white/90 border border-[#EAE2D6] rounded-3xl p-5 space-y-3">
-            <h2 className="font-serif text-lg font-medium text-[#2E2925]">Companion &amp; Comfort</h2>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#726961]">Default Talk it out mode</span>
-              <div className="flex gap-2">
+          {/* Appearance & Companion Preferences */}
+          <section className="mw-card rounded-3xl p-6 space-y-5">
+            <div className="flex items-center gap-2">
+              <Palette className="w-4 h-4 text-[#E4A6C8]" />
+              <h2 className="font-serif text-xl font-medium text-[#F5F2FA]">
+                Appearance Preferences
+              </h2>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#B5B2C5] mb-2">
+                Dark Sanctuary Theme
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  {
+                    id: 'midnight' as MindwellTheme,
+                    label: 'Midnight Sanctuary',
+                    desc: 'Deep cosmic indigo (#10111F)',
+                    swatch: 'bg-[#10111F] border-[#B8A0F5]',
+                  },
+                  {
+                    id: 'twilight' as MindwellTheme,
+                    label: 'Twilight Slate',
+                    desc: 'Softer dusk indigo (#141726)',
+                    swatch: 'bg-[#141726] border-[#C3AEFA]',
+                  },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setTheme(opt.id)}
+                    className={`p-3.5 rounded-2xl border text-left transition cursor-pointer flex items-center gap-3 ${
+                      theme === opt.id
+                        ? 'bg-[#B8A0F5]/14 border-[#B8A0F5]/45'
+                        : 'mw-surface hover:border-[#B8A0F5]/30'
+                    }`}
+                  >
+                    <span className={`w-6 h-6 rounded-full border-2 shrink-0 ${opt.swatch}`} />
+                    <div>
+                      <p className="text-xs font-semibold text-[#F5F2FA]">{opt.label}</p>
+                      <p className="text-[11px] text-[#84819B]">{opt.desc}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#B5B2C5] mb-2">
+                Default Talk it out mode
+              </label>
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setChatMode('listen')}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer ${
+                  className={`px-4 py-2 rounded-full text-xs font-semibold cursor-pointer ${
                     chatMode === 'listen'
-                      ? 'bg-[#8D81AC] text-white'
-                      : 'bg-[#F4EFE7] text-[#4B443E]'
+                      ? 'bg-[#B8A0F5] text-[#10111F]'
+                      : 'mw-surface text-[#B5B2C5]'
                   }`}
                 >
                   Listen Mode
@@ -180,10 +238,10 @@ export const SettingsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setChatMode('think')}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer ${
+                  className={`px-4 py-2 rounded-full text-xs font-semibold cursor-pointer ${
                     chatMode === 'think'
-                      ? 'bg-[#6F8D7B] text-white'
-                      : 'bg-[#F4EFE7] text-[#4B443E]'
+                      ? 'bg-[#8BCFC1] text-[#10111F]'
+                      : 'mw-surface text-[#B5B2C5]'
                   }`}
                 >
                   Help Me Think Mode
@@ -192,12 +250,14 @@ export const SettingsPage: React.FC = () => {
             </div>
 
             <label className="flex items-center justify-between pt-1 cursor-pointer">
-              <span className="text-xs text-[#4B443E]">Enable gentle transitions and animations</span>
+              <span className="text-sm text-[#B5B2C5]">
+                Enable subtle page transitions and jar animations
+              </span>
               <input
                 type="checkbox"
                 checked={gentleAnimations}
                 onChange={(e) => setGentleAnimations(e.target.checked)}
-                className="accent-[#6F8D7B] w-4 h-4"
+                className="accent-[#B8A0F5] w-4 h-4"
               />
             </label>
 
@@ -205,7 +265,7 @@ export const SettingsPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2 rounded-full bg-[#6F8D7B] text-white text-xs sm:text-sm font-medium hover:bg-[#577362] disabled:opacity-50 cursor-pointer"
+                className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#B8A0F5] to-[#E4A6C8] text-[#10111F] text-sm font-semibold hover:opacity-95 disabled:opacity-50 cursor-pointer"
               >
                 {saving ? 'Saving...' : 'Save Preferences'}
               </button>
@@ -213,55 +273,74 @@ export const SettingsPage: React.FC = () => {
           </section>
         </form>
 
-        {/* Right Column: Privacy & Account Deletion */}
-        <section className="bg-white/90 border border-[#EAE2D6] rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div className="space-y-3">
+        {/* Right Column: Privacy + Account + Logout + Deletion */}
+        <div className="lg:col-span-5 space-y-6">
+          <section className="mw-card rounded-3xl p-6 space-y-3">
             <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4 text-[#7091AA]" />
-              <h2 className="font-serif text-lg font-medium text-[#2E2925]">Privacy &amp; Data</h2>
+              <Shield className="w-4 h-4 text-[#8BCFC1]" />
+              <h2 className="font-serif text-xl font-medium text-[#F5F2FA]">Privacy Settings</h2>
             </div>
-            <p className="text-sm text-[#6B635B] leading-relaxed">
+            <p className="text-sm text-[#B5B2C5] leading-relaxed">
               Your entries, letters, memories, and conversations are stored per-account with bcrypt-hashed passwords and server-side ownership checks on every request.
             </p>
-            <p className="text-sm text-[#6B635B] leading-relaxed">
-              Journal entries and unsent letters are never sent to the AI automatically unless you explicitly choose <em>Share this entry with Talk it out</em>.
+            <p className="text-sm text-[#B5B2C5] leading-relaxed">
+              Journal entries and unsent letters are never sent to the AI automatically unless you explicitly choose <em>Share with Talk it out</em>.
             </p>
-          </div>
+          </section>
 
-          <div className="pt-4 border-t border-[#EAE2D6]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-medium text-[#8F5558]">Delete account and all data</p>
-              <p className="text-xs text-[#726961] mt-0.5">
-                Permanently removes your profile, journal entries, letters, chats, memories, and uploaded images.
-              </p>
+          <section className="mw-card rounded-3xl p-6 space-y-5">
+            <h2 className="font-serif text-xl font-medium text-[#F5F2FA]">Account Settings</h2>
+
+            <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#B8A0F5]/14">
+              <div>
+                <p className="text-sm font-medium text-[#F5F2FA]">Sign out of Mindwell</p>
+                <p className="text-xs text-[#84819B]">Clear your session token on this device.</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full mw-surface text-xs font-medium text-[#F5F2FA] hover:border-[#B8A0F5]/40 transition cursor-pointer shrink-0"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Sign out
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setDeleteModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F6E9E9] text-[#8F5558] text-xs font-medium hover:bg-[#ECD4D5] transition cursor-pointer shrink-0"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              Delete Account
-            </button>
-          </div>
-        </section>
+
+            <div className="space-y-3">
+              <div>
+                <p className="text-sm font-medium text-[#E4A6C8]">Delete account and all data</p>
+                <p className="text-xs text-[#B5B2C5] mt-0.5">
+                  Permanently removes your profile, journal entries, letters, chats, memories, and uploaded images.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeleteModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#E4A6C8]/15 border border-[#E4A6C8]/30 text-[#E4A6C8] text-xs font-medium hover:bg-[#E4A6C8]/25 transition cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Delete Account
+              </button>
+            </div>
+          </section>
+        </div>
       </div>
 
       {deleteModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#2E2925]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleDeleteAccount}
-            className="bg-[#FAF7F2] border border-[#ECD4D5] rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-4 shadow-xl"
+            className="mw-card border-[#E4A6C8]/35 rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-4"
           >
-            <h3 className="font-serif text-xl font-medium text-[#8F5558]">
+            <h3 className="font-serif text-2xl font-medium text-[#E4A6C8]">
               Permanently delete your Mindwell account?
             </h3>
-            <p className="text-sm text-[#6B635B]">
+            <p className="text-sm text-[#B5B2C5]">
               This action cannot be undone. All of your private writing, letters, memories, and conversations will be deleted immediately.
             </p>
 
             <div>
-              <label className="block text-xs font-medium text-[#726961] mb-1">
+              <label className="block text-xs font-medium text-[#B5B2C5] mb-1">
                 Confirm your password
               </label>
               <input
@@ -269,12 +348,12 @@ export const SettingsPage: React.FC = () => {
                 required
                 value={deletePassword}
                 onChange={(e) => setDeletePassword(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#EAE2D6] text-sm"
+                className="w-full px-3.5 py-2 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#726961] mb-1">
+              <label className="block text-xs font-medium text-[#B5B2C5] mb-1">
                 Type <strong>DELETE</strong> to confirm
               </label>
               <input
@@ -283,7 +362,7 @@ export const SettingsPage: React.FC = () => {
                 value={deleteConfirm}
                 onChange={(e) => setDeleteConfirm(e.target.value)}
                 placeholder="DELETE"
-                className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#EAE2D6] text-sm"
+                className="w-full px-3.5 py-2 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA]"
               />
             </div>
 
@@ -291,14 +370,14 @@ export const SettingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDeleteModalOpen(false)}
-                className="px-4 py-2 rounded-full text-sm text-[#726961] hover:bg-[#F4EFE7] cursor-pointer"
+                className="px-4 py-2 rounded-full text-sm text-[#B5B2C5] hover:bg-[#222440] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={deletingAccount || deleteConfirm.trim().toUpperCase() !== 'DELETE'}
-                className="px-5 py-2 rounded-full bg-[#8F5558] text-white text-sm font-medium hover:bg-[#7A4447] disabled:opacity-45 cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[#E4A6C8] text-[#10111F] text-sm font-semibold hover:opacity-90 disabled:opacity-45 cursor-pointer"
               >
                 {deletingAccount ? 'Deleting...' : 'Delete Permanently'}
               </button>

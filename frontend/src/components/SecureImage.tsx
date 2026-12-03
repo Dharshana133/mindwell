@@ -40,14 +40,16 @@ export const SecureImage: React.FC<SecureImageProps> = ({ imagePath, alt, classN
 
   if (error) {
     return (
-      <div className={`bg-[#F4EFE7] flex items-center justify-center text-xs text-[#968D84] ${className}`}>
+      <div
+        className={`bg-[var(--mw-bg-surface)] flex items-center justify-center text-xs text-[#84819B] ${className}`}
+      >
         Image unavailable
       </div>
     );
   }
 
   if (!objectUrl) {
-    return <div className={`bg-[#F4EFE7] animate-pulse ${className}`} />;
+    return <div className={`bg-[var(--mw-bg-surface)] animate-pulse ${className}`} />;
   }
 
   return <img src={objectUrl} alt={alt} className={className} />;

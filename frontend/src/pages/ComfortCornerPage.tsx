@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   CloudRain,
   Compass,
+  Moon,
   Pause,
   Play,
   Square,
@@ -12,6 +13,7 @@ import {
   Wind,
   X,
 } from 'lucide-react';
+import { PageHeader } from '../components/PageHeader';
 
 type BreathPhase = 'idle' | 'inhale' | 'hold' | 'exhale';
 type SoundId = 'rain' | 'ocean' | 'forest' | 'wind';
@@ -24,7 +26,12 @@ const GROUNDING_STEPS = [
   { count: 1, sense: 'Taste or Appreciate', prompt: 'Notice 1 taste, or one quiet thing you appreciate right now.' },
 ];
 
-const SOUNDS: { id: SoundId; label: string; description: string; icon: React.ComponentType<{ className?: string }> }[] = [
+const SOUNDS: {
+  id: SoundId;
+  label: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
   { id: 'rain', label: 'Rain', description: 'Soft steady rainfall', icon: CloudRain },
   { id: 'ocean', label: 'Ocean', description: 'Slow rolling tide', icon: Waves },
   { id: 'forest', label: 'Forest', description: 'Gentle rustling leaves', icon: Trees },
@@ -42,7 +49,7 @@ export const ComfortCornerPage: React.FC = () => {
   const [groundingStep, setGroundingStep] = useState(0);
   const [groundingNotes, setGroundingNotes] = useState<string[]>(['', '', '', '', '']);
 
-  // Ambient Soundscape state (procedural Web Audio API — original synthesized audio)
+  // Ambient Soundscape state
   const [playingSound, setPlayingSound] = useState<SoundId | null>(null);
   const [volume, setVolume] = useState(0.35);
   const [audioSupported, setAudioSupported] = useState(true);
@@ -97,7 +104,6 @@ export const ComfortCornerPage: React.FC = () => {
     setPhaseSecondsLeft(0);
   };
 
-  // Web Audio API sound synthesis cleanup on unmount
   const stopAmbientAudio = () => {
     cleanupSoundRef.current?.();
     cleanupSoundRef.current = null;
@@ -126,7 +132,8 @@ export const ComfortCornerPage: React.FC = () => {
     stopAmbientAudio();
 
     const AudioCtx =
-      window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) {
       setAudioSupported(false);
       return;
@@ -141,19 +148,24 @@ export const ComfortCornerPage: React.FC = () => {
         await ctx.resume();
       }
 
-      // Generate 3-second soft pink-ish noise buffer
       const bufferSize = ctx.sampleRate * 3;
       const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const output = buffer.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      let b0 = 0,
+        b1 = 0,
+        b2 = 0,
+        b3 = 0,
+        b4 = 0,
+        b5 = 0,
+        b6 = 0;
       for (let i = 0; i < bufferSize; i++) {
         const white = Math.random() * 2 - 1;
         b0 = 0.99886 * b0 + white * 0.0555179;
         b1 = 0.99332 * b1 + white * 0.0750759;
-        b2 = 0.96900 * b2 + white * 0.1538520;
-        b3 = 0.86650 * b3 + white * 0.3104856;
-        b4 = 0.55000 * b4 + white * 0.5329522;
-        b5 = -0.7616 * b5 - white * 0.0168980;
+        b2 = 0.969 * b2 + white * 0.153852;
+        b3 = 0.8665 * b3 + white * 0.3104856;
+        b4 = 0.55 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.016898;
         output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
         b6 = white * 0.115926;
       }
@@ -224,9 +236,9 @@ export const ComfortCornerPage: React.FC = () => {
 
   const circleScale =
     breathPhase === 'inhale'
-      ? 1.35
+      ? 1.32
       : breathPhase === 'hold'
-      ? 1.35
+      ? 1.32
       : breathPhase === 'exhale'
       ? 0.9
       : 1;
@@ -241,64 +253,60 @@ export const ComfortCornerPage: React.FC = () => {
       : 'Ready when you are';
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-serif text-3xl font-medium text-[#2E2925]">Comfort Corner</h1>
-          <p className="text-sm text-[#726961] mt-1">
-            Slow down, breathe, or simply rest here without needing to explain anything.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setNoWordsMode(true)}
-          className="self-start sm:self-auto px-5 py-2.5 rounded-full bg-[#EEEAF5] text-[#4E4469] text-sm font-medium hover:bg-[#DDD6EA] transition cursor-pointer"
-        >
-          No Words Today
-        </button>
-      </div>
+    <div className="space-y-7">
+      <PageHeader
+        title="Comfort Corner"
+        subtitle="Slow down, breathe, or simply rest here without needing to explain anything."
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Breathing Circle */}
-        <section className="bg-white/90 border border-[#EAE2D6] rounded-3xl p-7 flex flex-col items-center justify-between text-center min-h-[420px]">
-          <div>
-            <h2 className="font-serif text-xl font-medium text-[#2E2925]">Breathing Circle</h2>
-            <p className="text-xs text-[#726961] mt-1">4s inhale • 4s gentle hold • 6s slow exhale</p>
+        {/* Card 1: Breathing Exercise */}
+        <section className="relative overflow-hidden mw-card rounded-3xl p-7 flex flex-col items-center justify-between text-center min-h-[420px]">
+          <div
+            className="absolute inset-0 pointer-events-none opacity-65"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 45%, rgba(184, 160, 245, 0.14), transparent 60%)',
+            }}
+          />
+
+          <div className="relative z-10">
+            <h2 className="font-serif text-2xl font-medium text-[#F5F2FA]">Breathing Circle</h2>
+            <p className="text-xs text-[#B5B2C5] mt-1">4s inhale • 4s gentle hold • 6s slow exhale</p>
           </div>
 
-          <div className="relative flex items-center justify-center my-8 h-52 w-52">
+          <div className="relative z-10 flex items-center justify-center my-8 h-52 w-52">
             <motion.div
               animate={{ scale: circleScale }}
               transition={{
                 duration: breathPhase === 'exhale' ? 6 : breathPhase === 'inhale' ? 4 : 0.6,
                 ease: 'easeInOut',
               }}
-              className="w-36 h-36 rounded-full bg-gradient-to-br from-[#D0E1ED] via-[#EEEAF5] to-[#E8F0EB] border border-[#DDD6EA] flex flex-col items-center justify-center shadow-sm"
+              className="w-36 h-36 rounded-full bg-gradient-to-br from-[#B8A0F5]/35 via-[#8BCFC1]/25 to-[#E4A6C8]/30 border border-[#B8A0F5]/45 flex flex-col items-center justify-center shadow-lg shadow-[#B8A0F5]/15"
             >
-              <span className="font-serif text-base font-medium text-[#2E2925]">{breathLabel}</span>
+              <span className="font-serif text-lg font-medium text-[#F5F2FA]">{breathLabel}</span>
               {breathActive && (
-                <span className="text-xs text-[#726961] mt-1">{phaseSecondsLeft}s</span>
+                <span className="text-xs text-[#F0CD83] mt-1 font-medium">{phaseSecondsLeft}s</span>
               )}
             </motion.div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="relative z-10 flex items-center gap-3">
             {!breathActive ? (
               <button
                 type="button"
                 onClick={startBreathing}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#7091AA] text-white text-sm font-medium hover:bg-[#58778E] transition cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#B8A0F5] text-[#10111F] text-sm font-semibold hover:bg-[#C7B3F8] transition cursor-pointer"
               >
                 <Play className="w-4 h-4" />
-                Start
+                Start Breathing
               </button>
             ) : (
               <>
                 <button
                   type="button"
                   onClick={pauseBreathing}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F4EFE7] text-[#4B443E] text-sm font-medium hover:bg-[#EAE2D6] transition cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full mw-surface text-[#F5F2FA] text-sm font-medium hover:border-[#B8A0F5]/40 transition cursor-pointer"
                 >
                   {breathPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
                   {breathPaused ? 'Resume' : 'Pause'}
@@ -306,7 +314,7 @@ export const ComfortCornerPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={stopBreathing}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F6E9E9] text-[#7E4D50] text-sm font-medium hover:bg-[#ECD4D5] transition cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E4A6C8]/18 border border-[#E4A6C8]/35 text-[#E4A6C8] text-sm font-medium hover:bg-[#E4A6C8]/28 transition cursor-pointer"
                 >
                   <Square className="w-3.5 h-3.5" />
                   Stop
@@ -316,19 +324,21 @@ export const ComfortCornerPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 5-4-3-2-1 Grounding Exercise */}
-        <section className="bg-white/90 border border-[#EAE2D6] rounded-3xl p-7 flex flex-col justify-between min-h-[420px]">
+        {/* Card 2: 5-4-3-2-1 Grounding Activity */}
+        <section className="mw-card rounded-3xl p-7 flex flex-col justify-between min-h-[420px]">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Compass className="w-5 h-5 text-[#6F8D7B]" />
-                <h2 className="font-serif text-xl font-medium text-[#2E2925]">5-4-3-2-1 Grounding</h2>
+              <div className="flex items-center gap-2.5">
+                <Compass className="w-5 h-5 text-[#8BCFC1]" />
+                <h2 className="font-serif text-2xl font-medium text-[#F5F2FA]">
+                  5-4-3-2-1 Grounding
+                </h2>
               </div>
-              <span className="text-xs text-[#968D84]">
+              <span className="text-xs text-[#84819B]">
                 Step {groundingStep + 1} of {GROUNDING_STEPS.length}
               </span>
             </div>
-            <p className="text-xs text-[#726961] mt-1">
+            <p className="text-xs text-[#B5B2C5] mt-1">
               Move through each sense at your own unhurried pace. Nothing here is saved or judged.
             </p>
           </div>
@@ -341,23 +351,23 @@ export const ComfortCornerPage: React.FC = () => {
                   type="button"
                   onClick={() => setGroundingStep(idx)}
                   className={`flex-1 h-2 rounded-full transition cursor-pointer ${
-                    idx <= groundingStep ? 'bg-[#6F8D7B]' : 'bg-[#EAE2D6]'
+                    idx <= groundingStep ? 'bg-[#8BCFC1]' : 'bg-[#222440]'
                   }`}
                   aria-label={`Go to step ${idx + 1}`}
                 />
               ))}
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#EAE2D6] space-y-3">
-              <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-full bg-[#E8F0EB] text-[#3B5244] font-serif font-medium flex items-center justify-center">
+            <div className="p-5 rounded-2xl mw-surface space-y-3">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-8 rounded-full bg-[#8BCFC1]/18 border border-[#8BCFC1]/30 text-[#8BCFC1] font-serif font-semibold flex items-center justify-center">
                   {GROUNDING_STEPS[groundingStep].count}
                 </span>
-                <span className="font-medium text-sm text-[#2E2925]">
+                <span className="font-medium text-sm text-[#F5F2FA]">
                   {GROUNDING_STEPS[groundingStep].sense}
                 </span>
               </div>
-              <p className="text-sm text-[#4B443E] leading-relaxed">
+              <p className="text-sm text-[#B5B2C5] leading-relaxed">
                 {GROUNDING_STEPS[groundingStep].prompt}
               </p>
               <textarea
@@ -369,7 +379,7 @@ export const ComfortCornerPage: React.FC = () => {
                   setGroundingNotes(next);
                 }}
                 placeholder="Optional: jot down what you notice (kept only in this moment)..."
-                className="w-full p-3 rounded-xl bg-white border border-[#EAE2D6] text-xs focus:outline-none focus:border-[#6F8D7B]"
+                className="w-full p-3 rounded-xl bg-[#15162A] border border-[#B8A0F5]/18 text-xs text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none focus:border-[#8BCFC1]"
               />
             </div>
           </div>
@@ -379,117 +389,159 @@ export const ComfortCornerPage: React.FC = () => {
               type="button"
               disabled={groundingStep === 0}
               onClick={() => setGroundingStep((s) => Math.max(0, s - 1))}
-              className="px-4 py-2 rounded-full text-xs text-[#726961] hover:bg-[#F4EFE7] disabled:opacity-40 cursor-pointer"
+              className="px-4 py-2 rounded-full text-xs text-[#B5B2C5] hover:bg-[#222440] disabled:opacity-40 cursor-pointer"
             >
               Previous
             </button>
-            <div className="flex items-center gap-2">
-              {groundingStep === GROUNDING_STEPS.length - 1 ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGroundingStep(0);
-                    setGroundingNotes(['', '', '', '', '']);
-                  }}
-                  className="px-4 py-2 rounded-full bg-[#E8F0EB] text-[#3B5244] text-xs font-medium hover:bg-[#D2E1D7] cursor-pointer"
-                >
-                  Start gently again
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setGroundingStep((s) => Math.min(GROUNDING_STEPS.length - 1, s + 1))}
-                  className="px-5 py-2 rounded-full bg-[#6F8D7B] text-white text-xs font-medium hover:bg-[#577362] cursor-pointer"
-                >
-                  Next step
-                </button>
-              )}
+            {groundingStep === GROUNDING_STEPS.length - 1 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setGroundingStep(0);
+                  setGroundingNotes(['', '', '', '', '']);
+                }}
+                className="px-5 py-2 rounded-full bg-[#8BCFC1]/18 border border-[#8BCFC1]/35 text-[#8BCFC1] text-xs font-medium hover:bg-[#8BCFC1]/28 cursor-pointer"
+              >
+                Start gently again
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setGroundingStep((s) => Math.min(GROUNDING_STEPS.length - 1, s + 1))}
+                className="px-5 py-2 rounded-full bg-[#8BCFC1] text-[#10111F] text-xs font-semibold hover:opacity-90 cursor-pointer"
+              >
+                Next step
+              </button>
+            )}
+          </div>
+        </section>
+
+        {/* Card 3: Ambient Sounds */}
+        <section className="mw-card rounded-3xl p-7 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-2xl font-medium text-[#F5F2FA]">Ambient Sounds</h2>
+              <p className="text-xs text-[#B5B2C5] mt-1">
+                Synthesized gentle soundscapes generated locally in your browser (Web Audio).
+              </p>
             </div>
+
+            <div className="flex items-center gap-3">
+              <Volume2 className="w-4 h-4 text-[#B8A0F5]" />
+              <input
+                type="range"
+                min={0.05}
+                max={1}
+                step={0.05}
+                value={volume}
+                onChange={(e) => setVolume(Number(e.target.value))}
+                aria-label="Ambient sound volume"
+                className="w-28 accent-[#B8A0F5]"
+              />
+            </div>
+          </div>
+
+          {!audioSupported ? (
+            <div className="p-4 rounded-2xl mw-surface text-sm text-[#B5B2C5]">
+              Web Audio playback is not available in this browser environment.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {SOUNDS.map(({ id, label, description, icon: Icon }) => {
+                const isPlaying = playingSound === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => toggleSound(id)}
+                    className={`p-4 rounded-2xl border text-left transition cursor-pointer ${
+                      isPlaying
+                        ? 'bg-[#8BCFC1]/16 border-[#8BCFC1]/45'
+                        : 'mw-surface hover:border-[#B8A0F5]/35'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <Icon className={`w-5 h-5 ${isPlaying ? 'text-[#8BCFC1]' : 'text-[#B5B2C5]'}`} />
+                      <span
+                        className={`text-xs font-medium ${
+                          isPlaying ? 'text-[#8BCFC1]' : 'text-[#B8A0F5]'
+                        }`}
+                      >
+                        {isPlaying ? 'Pause' : 'Play'}
+                      </span>
+                    </div>
+                    <p className="font-medium text-sm text-[#F5F2FA]">{label}</p>
+                    <p className="text-xs text-[#B5B2C5] mt-0.5">{description}</p>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Card 4: No Words Today */}
+        <section className="relative overflow-hidden mw-card rounded-3xl p-7 flex flex-col justify-between min-h-[260px]">
+          <div
+            className="absolute inset-0 pointer-events-none opacity-75"
+            style={{
+              background:
+                'radial-gradient(circle at 85% 20%, rgba(240, 205, 131, 0.12), transparent 50%), radial-gradient(circle at 20% 85%, rgba(228, 166, 200, 0.1), transparent 50%)',
+            }}
+          />
+
+          <div className="relative z-10 space-y-3">
+            <div className="w-11 h-11 rounded-2xl bg-[#F0CD83]/15 border border-[#F0CD83]/30 text-[#F0CD83] flex items-center justify-center">
+              <Moon className="w-5 h-5" />
+            </div>
+            <h2 className="font-serif text-2xl font-medium text-[#F5F2FA]">No Words Today</h2>
+            <p className="text-sm text-[#B5B2C5] leading-relaxed">
+              Sometimes you do not want to write, talk, or answer anything at all. Step into a quiet starry canvas with zero prompts and zero pressure.
+            </p>
+          </div>
+
+          <div className="relative z-10 pt-5">
+            <button
+              type="button"
+              onClick={() => setNoWordsMode(true)}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#B8A0F5]/20 to-[#E4A6C8]/20 border border-[#B8A0F5]/35 text-[#F5F2FA] text-sm font-medium hover:from-[#B8A0F5]/30 hover:to-[#E4A6C8]/30 transition cursor-pointer"
+            >
+              <Moon className="w-4 h-4 text-[#F0CD83]" />
+              Enter No Words Today
+            </button>
           </div>
         </section>
       </div>
 
-      {/* Ambient Sounds */}
-      <section className="bg-white/90 border border-[#EAE2D6] rounded-3xl p-7 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="font-serif text-xl font-medium text-[#2E2925]">Ambient Sounds</h2>
-            <p className="text-xs text-[#726961] mt-1">
-              Synthesized gentle soundscapes generated locally in your browser (Web Audio).
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Volume2 className="w-4 h-4 text-[#726961]" />
-            <input
-              type="range"
-              min={0.05}
-              max={1}
-              step={0.05}
-              value={volume}
-              onChange={(e) => setVolume(Number(e.target.value))}
-              aria-label="Ambient sound volume"
-              className="w-28 accent-[#7091AA]"
-            />
-          </div>
-        </div>
-
-        {!audioSupported ? (
-          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#EAE2D6] text-sm text-[#726961]">
-            Web Audio playback is not available in this browser environment.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {SOUNDS.map(({ id, label, description, icon: Icon }) => {
-              const isPlaying = playingSound === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => toggleSound(id)}
-                  className={`p-5 rounded-2xl border text-left transition cursor-pointer ${
-                    isPlaying
-                      ? 'bg-[#E7F0F6] border-[#7091AA] shadow-xs'
-                      : 'bg-[#FAF7F2] border-[#EAE2D6] hover:bg-[#F4EFE7]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <Icon className={`w-5 h-5 ${isPlaying ? 'text-[#3F5C70]' : 'text-[#726961]'}`} />
-                    <span className="text-xs font-medium text-[#3F5C70]">
-                      {isPlaying ? 'Pause' : 'Play'}
-                    </span>
-                  </div>
-                  <p className="font-medium text-sm text-[#2E2925]">{label}</p>
-                  <p className="text-xs text-[#726961] mt-0.5">{description}</p>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
       {/* No Words Today Sanctuary Overlay */}
       {noWordsMode && (
-        <div className="fixed inset-0 z-50 bg-gradient-to-br from-[#FAF7F2] via-[#EEEAF5] to-[#E8F0EB] flex flex-col items-center justify-center p-8 text-center">
+        <div className="fixed inset-0 z-50 bg-[#10111F] flex flex-col items-center justify-center p-8 text-center overflow-hidden">
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 45%, rgba(184, 160, 245, 0.18), rgba(228, 166, 200, 0.08) 45%, transparent 72%)',
+            }}
+          />
+
           <button
             type="button"
             onClick={() => setNoWordsMode(false)}
-            className="absolute top-6 right-6 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/75 text-xs text-[#4B443E] hover:bg-white transition cursor-pointer"
+            className="relative z-10 absolute top-6 right-6 inline-flex items-center gap-1.5 px-4 py-2 rounded-full mw-surface text-xs text-[#F5F2FA] hover:border-[#B8A0F5]/40 transition cursor-pointer"
           >
             <X className="w-4 h-4" />
             Leave quiet space
           </button>
 
           <motion.div
-            animate={{ scale: [1, 1.12, 1], opacity: [0.65, 0.95, 0.65] }}
+            animate={{ scale: [1, 1.12, 1], opacity: [0.55, 0.9, 0.55] }}
             transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-56 h-56 rounded-full bg-gradient-to-tr from-[#D0E1ED]/70 via-[#DDD6EA]/70 to-[#D2E1D7]/70 blur-[2px] mb-10"
+            className="relative z-10 w-56 h-56 rounded-full bg-gradient-to-tr from-[#B8A0F5]/35 via-[#E4A6C8]/30 to-[#8BCFC1]/30 border border-[#B8A0F5]/25 blur-[1px] mb-10"
           />
 
-          <p className="font-serif text-2xl sm:text-3xl text-[#2E2925] max-w-md leading-relaxed">
+          <p className="relative z-10 font-serif text-3xl sm:text-4xl text-[#F5F2FA] max-w-md leading-relaxed">
             No words needed today.
           </p>
-          <p className="text-sm text-[#726961] mt-3 max-w-sm">
+          <p className="relative z-10 text-sm text-[#B5B2C5] mt-3 max-w-sm">
             Nothing to write, nothing to answer. Just stay here for as long as you like.
           </p>
         </div>
