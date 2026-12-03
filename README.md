@@ -48,16 +48,7 @@ Unlike performance-driven wellness apps, Mindwell **never judges, scores, classi
 
 ---
 
-## Screenshots
 
-> Add screenshots of your running Mindwell instance here before publishing to your portfolio:
-> - Landing Page & Philosophy
-> - Dashboard Overview
-> - Journal & "Just Let Me Write" Mode
-> - Talk it out (Listen / Help Me Think)
-> - Comfort Corner & My Space
-
----
 
 ## Folder Structure
 
