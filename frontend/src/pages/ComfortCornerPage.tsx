@@ -160,34 +160,81 @@ export const ComfortCornerPage: React.FC = () => {
       }
 
       const masterGain = ctx.createGain();
-      masterGain.gain.value = volume * 0.35;
+      masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
+      masterGain.gain.linearRampToValueAtTime(volume * 0.35, ctx.currentTime + 0.6);
       masterGainRef.current = masterGain;
       masterGain.connect(ctx.destination);
 
       const stopCallbacks: (() => void)[] = [];
 
-      // Helper for pink-ish noise buffer
-      const createNoiseBuffer = (seconds = 3, withCrackle = false) => {
-        const bufferSize = ctx.sampleRate * seconds;
+      // Seamless crossfaded noise buffer generator (Brownian or soft warm pink)
+      const createSmoothNoiseBuffer = (kind: 'brown' | 'pink', seconds = 8) => {
+        const bufferSize = Math.floor(ctx.sampleRate * seconds);
         const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const output = buffer.getChannelData(0);
-        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-        for (let i = 0; i < bufferSize; i++) {
-          const white = Math.random() * 2 - 1;
-          b0 = 0.99886 * b0 + white * 0.0555179;
-          b1 = 0.99332 * b1 + white * 0.0750759;
-          b2 = 0.969 * b2 + white * 0.153852;
-          b3 = 0.8665 * b3 + white * 0.3104856;
-          b4 = 0.55 * b4 + white * 0.5329522;
-          b5 = -0.7616 * b5 - white * 0.016898;
-          let sample = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
-          b6 = white * 0.115926;
-          if (withCrackle && Math.random() < 0.00045) {
-            sample += (Math.random() * 2 - 1) * 0.45;
+        const raw = new Float32Array(bufferSize);
+
+        if (kind === 'brown') {
+          let lastOut = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            lastOut = (lastOut + 0.02 * white) / 1.02;
+            raw[i] = lastOut * 2.4;
           }
-          output[i] = sample;
+        } else {
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.969 * b2 + white * 0.153852;
+            b3 = 0.8665 * b3 + white * 0.3104856;
+            b4 = 0.55 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.016898;
+            raw[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.07;
+            b6 = white * 0.115926;
+          }
+        }
+
+        // Crossfade ends over 0.4s for a completely seamless loop
+        const fadeSamples = Math.min(Math.floor(ctx.sampleRate * 0.4), Math.floor(bufferSize / 4));
+        const output = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = raw[i];
+        }
+        for (let i = 0; i < fadeSamples; i++) {
+          const t = i / fadeSamples;
+          output[i] = raw[i] * t + raw[bufferSize - fadeSamples + i] * (1 - t);
         }
         return buffer;
+      };
+
+      const startLoopingBed = (
+        kind: 'brown' | 'pink',
+        filterType: BiquadFilterType,
+        frequency: number,
+        gainLevel: number,
+        qValue = 0.7
+      ) => {
+        const src = ctx.createBufferSource();
+        src.buffer = createSmoothNoiseBuffer(kind, 8);
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.value = frequency;
+        filter.Q.value = qValue;
+        const bedGain = ctx.createGain();
+        bedGain.gain.value = gainLevel;
+        src.connect(filter);
+        filter.connect(bedGain);
+        bedGain.connect(masterGain);
+        src.start();
+        stopCallbacks.push(() => {
+          src.stop();
+          src.disconnect();
+          filter.disconnect();
+          bedGain.disconnect();
+        });
+        return { filter, bedGain };
       };
 
       if (soundId === 'cosmic') {
@@ -208,18 +255,7 @@ export const ComfortCornerPage: React.FC = () => {
           });
         });
       } else if (soundId === 'crickets') {
-        const baseNoise = ctx.createBufferSource();
-        baseNoise.buffer = createNoiseBuffer(3);
-        baseNoise.loop = true;
-        const nightFilter = ctx.createBiquadFilter();
-        nightFilter.type = 'lowpass';
-        nightFilter.frequency.value = 320;
-        const nightGain = ctx.createGain();
-        nightGain.gain.value = 0.35;
-        baseNoise.connect(nightFilter);
-        nightFilter.connect(nightGain);
-        nightGain.connect(masterGain);
-        baseNoise.start();
+        startLoopingBed('pink', 'lowpass', 320, 0.35);
 
         const chirpOsc = ctx.createOscillator();
         const chirpGain = ctx.createGain();
@@ -238,82 +274,176 @@ export const ComfortCornerPage: React.FC = () => {
         lfo.start();
 
         stopCallbacks.push(() => {
-          baseNoise.stop();
-          baseNoise.disconnect();
           chirpOsc.stop();
           chirpOsc.disconnect();
           lfo.stop();
           lfo.disconnect();
-          nightFilter.disconnect();
-          nightGain.disconnect();
           chirpGain.disconnect();
           lfoGain.disconnect();
         });
-      } else {
-        const source = ctx.createBufferSource();
-        source.buffer = createNoiseBuffer(3, soundId === 'fireplace');
-        source.loop = true;
+      } else if (soundId === 'rain') {
+        // Warm, non-hissy rainfall + occasional gentle raindrops
+        startLoopingBed('brown', 'lowpass', 580, 0.72);
+        startLoopingBed('pink', 'lowpass', 980, 0.16);
 
-        const filter = ctx.createBiquadFilter();
-        let lfo: OscillatorNode | null = null;
-        let lfoGain: GainNode | null = null;
+        const dropTimer = window.setInterval(() => {
+          if (ctx.state !== 'running') return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          const baseFreq = 460 + Math.random() * 380;
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.18, now + 0.09);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.028, now + 0.018);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        }, 420);
+        stopCallbacks.push(() => window.clearInterval(dropTimer));
+      } else if (soundId === 'ocean') {
+        // Deep slow rolling waves (9-second tide swell)
+        const { filter, bedGain } = startLoopingBed('brown', 'lowpass', 300, 0.65);
+        bedGain.gain.value = 0.55;
 
-        if (soundId === 'rain') {
-          filter.type = 'bandpass';
-          filter.frequency.value = 1100;
-          filter.Q.value = 0.6;
-        } else if (soundId === 'ocean') {
-          filter.type = 'lowpass';
-          filter.frequency.value = 420;
-          lfo = ctx.createOscillator();
-          lfoGain = ctx.createGain();
-          lfo.frequency.value = 0.12;
-          lfoGain.gain.value = 260;
-          lfo.connect(lfoGain);
-          lfoGain.connect(filter.frequency);
-          lfo.start();
-        } else if (soundId === 'forest') {
-          filter.type = 'bandpass';
-          filter.frequency.value = 620;
-          filter.Q.value = 0.9;
-        } else if (soundId === 'wind') {
-          filter.type = 'lowpass';
-          filter.frequency.value = 340;
-          lfo = ctx.createOscillator();
-          lfoGain = ctx.createGain();
-          lfo.frequency.value = 0.18;
-          lfoGain.gain.value = 180;
-          lfo.connect(lfoGain);
-          lfoGain.connect(filter.frequency);
-          lfo.start();
-        } else if (soundId === 'fireplace') {
-          filter.type = 'lowpass';
-          filter.frequency.value = 780;
-        } else if (soundId === 'stream') {
-          filter.type = 'bandpass';
-          filter.frequency.value = 920;
-          filter.Q.value = 1.2;
-          lfo = ctx.createOscillator();
-          lfoGain = ctx.createGain();
-          lfo.frequency.value = 0.55;
-          lfoGain.gain.value = 240;
-          lfo.connect(lfoGain);
-          lfoGain.connect(filter.frequency);
-          lfo.start();
-        }
-
-        source.connect(filter);
-        filter.connect(masterGain);
-        source.start();
+        const waveLfo = ctx.createOscillator();
+        const waveFilterGain = ctx.createGain();
+        const waveAmpGain = ctx.createGain();
+        waveLfo.type = 'sine';
+        waveLfo.frequency.value = 0.11;
+        waveFilterGain.gain.value = 170;
+        waveAmpGain.gain.value = 0.28;
+        waveLfo.connect(waveFilterGain);
+        waveFilterGain.connect(filter.frequency);
+        waveLfo.connect(waveAmpGain);
+        waveAmpGain.connect(bedGain.gain);
+        waveLfo.start();
 
         stopCallbacks.push(() => {
-          source.stop();
-          source.disconnect();
-          lfo?.stop();
-          lfo?.disconnect();
-          lfoGain?.disconnect();
-          filter.disconnect();
+          waveLfo.stop();
+          waveLfo.disconnect();
+          waveFilterGain.disconnect();
+          waveAmpGain.disconnect();
         });
+      } else if (soundId === 'forest') {
+        // Soft canopy breeze + distant gentle pentatonic chimes
+        const { filter } = startLoopingBed('brown', 'lowpass', 240, 0.58);
+        const breezeLfo = ctx.createOscillator();
+        const breezeGain = ctx.createGain();
+        breezeLfo.frequency.value = 0.09;
+        breezeGain.gain.value = 85;
+        breezeLfo.connect(breezeGain);
+        breezeGain.connect(filter.frequency);
+        breezeLfo.start();
+
+        const notes = [293.66, 369.99, 440.0, 493.88, 587.33];
+        const chimeTimer = window.setInterval(() => {
+          if (ctx.state !== 'running') return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.035, now + 0.35);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 2.7);
+        }, 3200);
+
+        stopCallbacks.push(() => {
+          breezeLfo.stop();
+          breezeLfo.disconnect();
+          breezeGain.disconnect();
+          window.clearInterval(chimeTimer);
+        });
+      } else if (soundId === 'wind') {
+        // Silky evening wind + whisper-soft harmonic air pad
+        const { filter } = startLoopingBed('brown', 'lowpass', 250, 0.62);
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.value = 0.08;
+        lfoGain.gain.value = 110;
+        lfo.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
+        lfo.start();
+
+        [146.83, 220.0].forEach((freq) => {
+          const pad = ctx.createOscillator();
+          const padGain = ctx.createGain();
+          pad.type = 'sine';
+          pad.frequency.value = freq;
+          padGain.gain.value = 0.025;
+          pad.connect(padGain);
+          padGain.connect(masterGain);
+          pad.start();
+          stopCallbacks.push(() => {
+            pad.stop();
+            pad.disconnect();
+            padGain.disconnect();
+          });
+        });
+
+        stopCallbacks.push(() => {
+          lfo.stop();
+          lfo.disconnect();
+          lfoGain.disconnect();
+        });
+      } else if (soundId === 'fireplace') {
+        // Deep cozy hearth warmth + softly shaped gentle ember crackles
+        startLoopingBed('brown', 'lowpass', 155, 0.78);
+        const emberBuffer = createSmoothNoiseBuffer('pink', 2);
+
+        const crackleTimer = window.setInterval(() => {
+          if (ctx.state !== 'running' || Math.random() > 0.6) return;
+          const now = ctx.currentTime;
+          const burst = ctx.createBufferSource();
+          burst.buffer = emberBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 900 + Math.random() * 700;
+          bp.Q.value = 1.6;
+          const g = ctx.createGain();
+          const dur = 0.035 + Math.random() * 0.045;
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.065, now + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          burst.connect(bp);
+          bp.connect(g);
+          g.connect(masterGain);
+          burst.start(now, Math.random() * 1.2, dur + 0.02);
+        }, 260);
+
+        stopCallbacks.push(() => window.clearInterval(crackleTimer));
+      } else if (soundId === 'stream') {
+        // Soft water flow + melodic bubbling brook droplets
+        startLoopingBed('brown', 'lowpass', 460, 0.58);
+        startLoopingBed('pink', 'lowpass', 720, 0.12);
+
+        const bubbleTimer = window.setInterval(() => {
+          if (ctx.state !== 'running') return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          const startFreq = 320 + Math.random() * 240;
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(startFreq * 1.45, now + 0.11);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.038, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        }, 320);
+
+        stopCallbacks.push(() => window.clearInterval(bubbleTimer));
       }
 
       cleanupSoundRef.current = () => {
