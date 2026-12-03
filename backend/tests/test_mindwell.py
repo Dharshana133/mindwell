@@ -194,6 +194,27 @@ def test_chat_saved_responses_quotes_memories_comfort_and_account_deletion(clien
     )
     assert msg_res.status_code == 200
     assistant_msg = msg_res.json()["assistant_message"]
+    assert "GEMINI_API_KEY" not in assistant_msg["content"]
+    assert ".env" not in assistant_msg["content"]
+
+    msg_res_2 = client.post(
+        f"/api/chat/conversations/{convo_id}/messages",
+        headers=auth_headers(token_a),
+        json={"content": "dinner?", "mode": "listen"},
+    )
+    assert msg_res_2.status_code == 200
+    assert msg_res_2.json()["assistant_message"]["content"] != assistant_msg["content"]
+
+    # Verify >= 15 quotes exist per category
+    from app.models.models import Quote
+    from app.services.quote_seed import QUOTE_CATEGORIES
+    db_gen = app.dependency_overrides[get_db]()
+    session = next(db_gen)
+    try:
+        for cat in QUOTE_CATEGORIES:
+            assert session.query(Quote).filter(Quote.category == cat).count() >= 15
+    finally:
+        session.close()
 
     # User B cannot access User A's conversation
     assert client.get(f"/api/chat/conversations/{convo_id}", headers=auth_headers(token_b)).status_code == 404

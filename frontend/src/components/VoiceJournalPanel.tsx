@@ -132,11 +132,13 @@ export const VoiceJournalPanel: React.FC<VoiceJournalPanelProps> = ({ onSaveAsEn
   };
 
   return (
-    <div className="mb-6 p-5 rounded-3xl mw-card border-[#8BCFC1]/25 space-y-4">
+    <div className="mb-3 p-4 rounded-3xl mw-card space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="font-serif text-lg font-medium text-[#F5F2FA]">Voice Journaling</h3>
-          <p className="text-xs text-[#B5B2C5]">
+          <h3 className="font-serif text-base font-medium text-[var(--mw-text-primary)]">
+            Voice Journaling
+          </h3>
+          <p className="text-xs text-[var(--mw-text-secondary)]">
             Speak freely—your voice is transcribed locally in your browser into editable text, never analyzed.
           </p>
         </div>
@@ -146,7 +148,7 @@ export const VoiceJournalPanel: React.FC<VoiceJournalPanelProps> = ({ onSaveAsEn
             stopRecording();
             onClose();
           }}
-          className="p-2 rounded-full text-[#B5B2C5] hover:bg-[#222440] hover:text-[#F5F2FA] cursor-pointer"
+          className="p-2 rounded-full text-[var(--mw-text-secondary)] hover:bg-[var(--mw-bg-surface)] hover:text-[var(--mw-text-primary)] cursor-pointer"
           aria-label="Close voice journaling"
         >
           <X className="w-4 h-4" />
@@ -154,13 +156,13 @@ export const VoiceJournalPanel: React.FC<VoiceJournalPanelProps> = ({ onSaveAsEn
       </div>
 
       {!supported && (
-        <div className="p-3 rounded-2xl bg-[#222440] text-xs text-[#B5B2C5]">
+        <div className="p-3 rounded-2xl mw-surface text-xs text-[var(--mw-text-secondary)]">
           Your current browser does not support built-in Web Speech recognition (Chrome or Edge work best). You can still type or paste thoughts below to save them.
         </div>
       )}
 
       {error && (
-        <div className="p-3 rounded-2xl bg-[#E4A6C8]/15 border border-[#E4A6C8]/25 text-xs text-[#E4A6C8]">
+        <div className="p-3 rounded-2xl mw-surface text-xs text-[var(--mw-accent-rose)]">
           {error}
         </div>
       )}
@@ -170,10 +172,10 @@ export const VoiceJournalPanel: React.FC<VoiceJournalPanelProps> = ({ onSaveAsEn
           <button
             type="button"
             onClick={recording ? stopRecording : startRecording}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium transition cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
               recording
-                ? 'bg-[#E4A6C8] text-[#10111F] hover:opacity-90'
-                : 'bg-[#8BCFC1] text-[#10111F] hover:opacity-90'
+                ? 'bg-[var(--mw-accent-rose)] text-[var(--mw-on-primary)] hover:opacity-90'
+                : 'bg-[var(--mw-accent-teal)] text-[var(--mw-on-primary)] hover:opacity-90'
             }`}
           >
             {recording ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
@@ -181,22 +183,22 @@ export const VoiceJournalPanel: React.FC<VoiceJournalPanelProps> = ({ onSaveAsEn
           </button>
         )}
         {recording && (
-          <span className="text-xs text-[#8BCFC1] flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#E4A6C8] animate-pulse" />
+          <span className="text-xs text-[var(--mw-accent-teal)] flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[var(--mw-accent-rose)] animate-pulse" />
             Listening gently...
           </span>
         )}
       </div>
 
       <textarea
-        rows={4}
+        rows={3}
         value={interim ? `${transcript}${transcript ? ' ' : ''}${interim}` : transcript}
         onChange={(e) => {
           setInterim('');
           setTranscript(e.target.value);
         }}
         placeholder="Your spoken words will appear here, and you can edit anything before saving..."
-        className="w-full p-3.5 rounded-2xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none focus:border-[#8BCFC1]"
+        className="w-full p-3 rounded-2xl mw-input text-sm"
       />
 
       <div className="flex justify-end">
@@ -204,7 +206,7 @@ export const VoiceJournalPanel: React.FC<VoiceJournalPanelProps> = ({ onSaveAsEn
           type="button"
           onClick={handleSave}
           disabled={saving || !(transcript.trim() || interim.trim())}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#B8A0F5] text-[#10111F] text-xs font-medium hover:bg-[#C7B3F8] disabled:opacity-45 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full mw-btn-primary text-xs font-semibold hover:opacity-95 disabled:opacity-45 cursor-pointer"
         >
           <Save className="w-3.5 h-3.5" />
           {saving ? 'Saving...' : 'Save as Journal Entry'}

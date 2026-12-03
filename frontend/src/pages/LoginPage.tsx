@@ -52,7 +52,7 @@ export const LoginPage: React.FC = () => {
           </Link>
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs text-[#B5B2C5] hover:text-[#F5F2FA] transition"
+            className="inline-flex items-center gap-1.5 text-xs text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)] transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Home
@@ -60,20 +60,22 @@ export const LoginPage: React.FC = () => {
         </div>
 
         <div className="mw-card rounded-3xl p-8">
-          <h1 className="font-serif text-3xl font-semibold text-[#F5F2FA]">Welcome back</h1>
-          <p className="text-sm text-[#B5B2C5] mt-1.5">
+          <h1 className="font-serif text-3xl font-semibold text-[var(--mw-text-primary)]">
+            Welcome back
+          </h1>
+          <p className="text-sm text-[var(--mw-text-secondary)] mt-1.5">
             Step back into your quiet space whenever you are ready.
           </p>
 
           {error && (
-            <div className="mt-5 p-3.5 rounded-2xl bg-[#E4A6C8]/12 border border-[#E4A6C8]/30 text-sm text-[#E4A6C8]">
+            <div className="mt-5 p-3.5 rounded-2xl mw-surface text-sm text-[var(--mw-accent-rose)]">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label htmlFor="email" className="block text-xs font-medium text-[#B5B2C5] mb-1.5">
+              <label htmlFor="email" className="block text-xs font-medium text-[var(--mw-text-secondary)] mb-1.5">
                 Email
               </label>
               <input
@@ -83,13 +85,13 @@ export const LoginPage: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full px-4 py-2.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none focus:border-[#B8A0F5]"
+                className="w-full px-4 py-2.5 rounded-xl mw-input text-sm"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-xs font-medium text-[#B5B2C5] mb-1.5">
+              <label htmlFor="password" className="block text-xs font-medium text-[var(--mw-text-secondary)] mb-1.5">
                 Password
               </label>
               <input
@@ -99,7 +101,7 @@ export const LoginPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Your password"
-                className="w-full px-4 py-2.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none focus:border-[#B8A0F5]"
+                className="w-full px-4 py-2.5 rounded-xl mw-input text-sm"
                 required
               />
             </div>
@@ -107,16 +109,16 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full mt-2 py-3 rounded-full bg-gradient-to-r from-[#B8A0F5] to-[#E4A6C8] text-[#10111F] text-sm font-semibold hover:opacity-95 disabled:opacity-60 transition flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full mt-2 py-3 rounded-full mw-btn-primary text-sm font-semibold hover:opacity-95 disabled:opacity-60 transition flex items-center justify-center gap-2 cursor-pointer"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               {submitting ? 'Opening your space...' : 'Sign in'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-[#B5B2C5]">
+          <p className="mt-6 text-center text-sm text-[var(--mw-text-secondary)]">
             New to Mindwell?{' '}
-            <Link to="/register" className="text-[#B8A0F5] font-medium hover:underline">
+            <Link to="/register" className="text-[var(--mw-accent-primary)] font-medium hover:underline">
               Create your space
             </Link>
           </p>

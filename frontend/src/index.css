@@ -11,7 +11,11 @@
   --mw-bg-sidebar: #15162A;
   --mw-bg-card: #1B1D35;
   --mw-bg-surface: #222440;
-  --mw-bg-elevated: #282B4B;
+  --mw-bg-elevated: #2A2D4E;
+
+  --mw-accent-primary: #B8A0F5;
+  --mw-accent-secondary: #E4A6C8;
+  --mw-on-primary: #10111F;
 
   --mw-accent-lavender: #B8A0F5;
   --mw-accent-rose: #E4A6C8;
@@ -22,30 +26,92 @@
   --mw-text-secondary: #B5B2C5;
   --mw-text-muted: #84819B;
 
-  --mw-border: rgba(184, 160, 245, 0.14);
-  --mw-border-strong: rgba(184, 160, 245, 0.28);
+  --mw-border: rgba(184, 160, 245, 0.16);
+  --mw-border-strong: rgba(184, 160, 245, 0.34);
+  --mw-glow-a: rgba(184, 160, 245, 0.13);
+  --mw-glow-b: rgba(228, 166, 200, 0.08);
   --mw-shadow: 0 14px 36px -14px rgba(4, 5, 16, 0.65);
 }
 
-[data-theme="twilight"] {
-  --mw-bg-main: #141726;
-  --mw-bg-sidebar: #191D30;
-  --mw-bg-card: #20253D;
-  --mw-bg-surface: #282E4A;
-  --mw-bg-elevated: #313859;
+[data-theme="forest"] {
+  --mw-bg-main: #0B1916;
+  --mw-bg-sidebar: #102420;
+  --mw-bg-card: #152E29;
+  --mw-bg-surface: #1D3C36;
+  --mw-bg-elevated: #244B43;
 
-  --mw-accent-lavender: #C3AEFA;
-  --mw-accent-rose: #E9B3D1;
-  --mw-accent-gold: #F2D492;
-  --mw-accent-teal: #95D7C9;
+  --mw-accent-primary: #7AD3BE;
+  --mw-accent-secondary: #F0CD83;
+  --mw-on-primary: #0B1916;
 
-  --mw-text-primary: #F7F5FC;
-  --mw-text-secondary: #C1BED1;
-  --mw-text-muted: #8E8BA6;
+  --mw-accent-lavender: #A3DFD0;
+  --mw-accent-rose: #E8B4C6;
+  --mw-accent-gold: #F0CD83;
+  --mw-accent-teal: #7AD3BE;
 
-  --mw-border: rgba(195, 174, 250, 0.16);
-  --mw-border-strong: rgba(195, 174, 250, 0.32);
-  --mw-shadow: 0 14px 36px -14px rgba(6, 8, 22, 0.6);
+  --mw-text-primary: #EFF8F5;
+  --mw-text-secondary: #B2CFC6;
+  --mw-text-muted: #7FA398;
+
+  --mw-border: rgba(122, 211, 190, 0.18);
+  --mw-border-strong: rgba(122, 211, 190, 0.36);
+  --mw-glow-a: rgba(122, 211, 190, 0.14);
+  --mw-glow-b: rgba(240, 205, 131, 0.08);
+  --mw-shadow: 0 14px 36px -14px rgba(3, 12, 10, 0.7);
+}
+
+[data-theme="rose"] {
+  --mw-bg-main: #1C101A;
+  --mw-bg-sidebar: #261523;
+  --mw-bg-card: #311B2D;
+  --mw-bg-surface: #3E2339;
+  --mw-bg-elevated: #4C2C46;
+
+  --mw-accent-primary: #EA9CC3;
+  --mw-accent-secondary: #F0CD83;
+  --mw-on-primary: #1C101A;
+
+  --mw-accent-lavender: #D3B2F4;
+  --mw-accent-rose: #EA9CC3;
+  --mw-accent-gold: #F0CD83;
+  --mw-accent-teal: #9AD7CA;
+
+  --mw-text-primary: #FBF2F7;
+  --mw-text-secondary: #D4B7C9;
+  --mw-text-muted: #9E7E92;
+
+  --mw-border: rgba(234, 156, 195, 0.18);
+  --mw-border-strong: rgba(234, 156, 195, 0.36);
+  --mw-glow-a: rgba(234, 156, 195, 0.15);
+  --mw-glow-b: rgba(240, 205, 131, 0.08);
+  --mw-shadow: 0 14px 36px -14px rgba(14, 5, 12, 0.7);
+}
+
+[data-theme="paper"] {
+  --mw-bg-main: #FAF7F2;
+  --mw-bg-sidebar: #F2ECE2;
+  --mw-bg-card: #FFFFFF;
+  --mw-bg-surface: #F4EFE7;
+  --mw-bg-elevated: #EAE2D6;
+
+  --mw-accent-primary: #6D599B;
+  --mw-accent-secondary: #B46A84;
+  --mw-on-primary: #FFFFFF;
+
+  --mw-accent-lavender: #6D599B;
+  --mw-accent-rose: #A95D79;
+  --mw-accent-gold: #A97926;
+  --mw-accent-teal: #3B7B6F;
+
+  --mw-text-primary: #2B2522;
+  --mw-text-secondary: #5F5650;
+  --mw-text-muted: #887E76;
+
+  --mw-border: rgba(109, 89, 155, 0.16);
+  --mw-border-strong: rgba(109, 89, 155, 0.34);
+  --mw-glow-a: rgba(184, 160, 245, 0.16);
+  --mw-glow-b: rgba(228, 166, 200, 0.14);
+  --mw-shadow: 0 10px 28px -12px rgba(45, 36, 28, 0.12);
 }
 
 @layer base {
@@ -70,12 +136,11 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 2px solid var(--mw-accent-lavender);
+    outline: 2px solid var(--mw-accent-primary);
     outline-offset: 2px;
   }
 }
 
-/* Reusable semantic surfaces */
 .mw-card {
   background-color: var(--mw-bg-card);
   border: 1px solid var(--mw-border);
@@ -87,7 +152,26 @@
   border: 1px solid var(--mw-border);
 }
 
-/* Subtle custom scrollbars */
+.mw-btn-primary {
+  background: linear-gradient(135deg, var(--mw-accent-primary), var(--mw-accent-secondary));
+  color: var(--mw-on-primary);
+}
+
+.mw-input {
+  background-color: var(--mw-bg-surface);
+  border: 1px solid var(--mw-border);
+  color: var(--mw-text-primary);
+}
+
+.mw-input::placeholder {
+  color: var(--mw-text-muted);
+}
+
+.mw-input:focus {
+  outline: none;
+  border-color: var(--mw-accent-primary);
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -98,10 +182,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(184, 160, 245, 0.22);
+  background: rgba(150, 141, 165, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(184, 160, 245, 0.4);
+  background: rgba(150, 141, 165, 0.45);
 }

@@ -79,12 +79,12 @@ export const MindwellLogo: React.FC<MindwellLogoProps> = ({
       {!compact && (
         <div className="flex flex-col leading-tight">
           <span
-            className={`font-serif font-semibold tracking-tight text-[#F5F2FA] ${wordmarkClass}`}
+            className={`font-serif font-semibold tracking-tight text-[var(--mw-text-primary)] ${wordmarkClass}`}
           >
             Mindwell
           </span>
           {showTagline && (
-            <span className="text-[11px] text-[#B5B2C5] tracking-wide">
+            <span className="text-[11px] text-[var(--mw-text-secondary)] tracking-wide">
               A little space for everything you feel.
             </span>
           )}

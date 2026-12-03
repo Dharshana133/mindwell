@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-export type MindwellTheme = 'midnight' | 'twilight';
+export type MindwellTheme = 'midnight' | 'forest' | 'rose' | 'paper';
+
+const VALID_THEMES: MindwellTheme[] = ['midnight', 'forest', 'rose', 'paper'];
 
 interface ThemeContextValue {
   theme: MindwellTheme;
@@ -12,8 +14,8 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<MindwellTheme>(() => {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    return saved === 'twilight' ? 'twilight' : 'midnight';
+    const saved = localStorage.getItem(THEME_STORAGE_KEY) as MindwellTheme | null;
+    return saved && VALID_THEMES.includes(saved) ? saved : 'midnight';
   });
 
   useEffect(() => {

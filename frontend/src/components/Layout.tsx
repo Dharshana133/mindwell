@@ -79,9 +79,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const userInitial = user?.name?.trim().charAt(0).toUpperCase() || 'M';
 
   const renderSidebarContent = (isCompact: boolean, isMobile = false) => (
-    <div className="flex flex-col h-full px-3 py-5">
+    <div className="flex flex-col h-full px-3 py-4">
       {/* Brand + Collapse Control */}
-      <div className={`flex items-center ${isCompact ? 'justify-center' : 'justify-between px-2'} mb-6`}>
+      <div className={`flex items-center ${isCompact ? 'justify-center' : 'justify-between px-2'} mb-5`}>
         <NavLink
           to="/dashboard"
           onClick={() => setMobileOpen(false)}
@@ -97,7 +97,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             onClick={() => setCollapsed((c) => !c)}
             aria-label={isCompact ? 'Expand sidebar' : 'Collapse sidebar'}
             title={isCompact ? 'Expand sidebar' : 'Compact sidebar'}
-            className="p-1.5 rounded-lg text-[#B5B2C5] hover:text-[#F5F2FA] hover:bg-[#222440] transition cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)] hover:bg-[var(--mw-bg-surface)] transition cursor-pointer"
           >
             {isCompact ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
           </button>
@@ -112,11 +112,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           setQuickVentOpen(true);
         }}
         title="Just Let Me Write"
-        className={`mb-5 flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#B8A0F5]/20 to-[#E4A6C8]/20 hover:from-[#B8A0F5]/30 hover:to-[#E4A6C8]/30 border border-[#B8A0F5]/30 text-[#F5F2FA] text-xs font-medium transition cursor-pointer ${
+        className={`mb-4 flex items-center justify-center gap-2 rounded-2xl mw-surface hover:border-[var(--mw-border-strong)] text-[var(--mw-text-primary)] text-xs font-medium transition cursor-pointer ${
           isCompact ? 'p-2.5 mx-auto' : 'px-3.5 py-2.5 mx-1'
         }`}
       >
-        <Feather className="w-4 h-4 text-[#F0CD83] shrink-0" />
+        <Feather className="w-4 h-4 text-[var(--mw-accent-gold)] shrink-0" />
         {!isCompact && <span>Just Let Me Write</span>}
       </button>
 
@@ -130,11 +130,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             onClick={() => setMobileOpen(false)}
             className={({ isActive }) =>
               `group flex items-center ${
-                isCompact ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2.5'
+                isCompact ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2'
               } rounded-xl text-sm transition border ${
                 isActive
-                  ? 'bg-[#B8A0F5]/14 border-[#B8A0F5]/28 text-[#F5F2FA] font-medium shadow-xs'
-                  : 'border-transparent text-[#B5B2C5] hover:bg-[#222440]/80 hover:text-[#F5F2FA]'
+                  ? 'bg-[var(--mw-bg-surface)] border-[var(--mw-border-strong)] text-[var(--mw-text-primary)] font-medium shadow-xs'
+                  : 'border-transparent text-[var(--mw-text-secondary)] hover:bg-[var(--mw-bg-surface)]/70 hover:text-[var(--mw-text-primary)]'
               }`
             }
           >
@@ -142,7 +142,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <>
                 <Icon
                   className={`w-4 h-4 shrink-0 transition ${
-                    isActive ? 'text-[#B8A0F5]' : 'text-[#84819B] group-hover:text-[#B8A0F5]'
+                    isActive
+                      ? 'text-[var(--mw-accent-primary)]'
+                      : 'text-[var(--mw-text-muted)] group-hover:text-[var(--mw-accent-primary)]'
                   }`}
                 />
                 {!isCompact && <span className="truncate">{label}</span>}
@@ -153,20 +155,20 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </nav>
 
       {/* User Profile + Logout */}
-      <div className="pt-4 mt-4 border-t border-[#B8A0F5]/14 space-y-2">
+      <div className="pt-3 mt-3 border-t border-[var(--mw-border)] space-y-1.5">
         {user && (
           <div
             className={`flex items-center ${
               isCompact ? 'justify-center py-1' : 'gap-2.5 px-2.5 py-2'
-            } rounded-2xl bg-[#1B1D35]/70 border border-[#B8A0F5]/10`}
+            } rounded-2xl mw-surface`}
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#B8A0F5] to-[#E4A6C8] text-[#10111F] text-xs font-semibold flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full mw-btn-primary text-xs font-semibold flex items-center justify-center shrink-0">
               {userInitial}
             </div>
             {!isCompact && (
               <div className="min-w-0">
-                <p className="text-xs font-medium text-[#F5F2FA] truncate">{user.name}</p>
-                <p className="text-[11px] text-[#84819B] truncate">{user.email}</p>
+                <p className="text-xs font-medium text-[var(--mw-text-primary)] truncate">{user.name}</p>
+                <p className="text-[11px] text-[var(--mw-text-muted)] truncate">{user.email}</p>
               </div>
             )}
           </div>
@@ -177,8 +179,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           onClick={handleLogout}
           title="Sign out"
           className={`w-full flex items-center ${
-            isCompact ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2.5'
-          } rounded-xl text-sm text-[#B5B2C5] hover:bg-[#E4A6C8]/12 hover:text-[#E4A6C8] transition cursor-pointer`}
+            isCompact ? 'justify-center px-2 py-2' : 'gap-3 px-3.5 py-2'
+          } rounded-xl text-sm text-[var(--mw-text-secondary)] hover:bg-[var(--mw-bg-surface)] hover:text-[var(--mw-accent-rose)] transition cursor-pointer`}
         >
           <LogOut className="w-4 h-4 shrink-0" />
           {!isCompact && <span>Sign out</span>}
@@ -188,20 +190,20 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   );
 
   return (
-    <div className="min-h-screen bg-[var(--mw-bg-main)] text-[var(--mw-text-primary)] flex">
-      {/* Subtle Ambient Night Backdrop */}
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-[var(--mw-bg-main)] text-[var(--mw-text-primary)] flex transition-colors duration-200">
+      {/* Subtle Ambient Backdrop */}
       <div
-        className="fixed inset-0 pointer-events-none opacity-40"
+        className="fixed inset-0 pointer-events-none opacity-60"
         style={{
           background:
-            'radial-gradient(circle at 80% 10%, rgba(184, 160, 245, 0.08), transparent 40%), radial-gradient(circle at 18% 88%, rgba(228, 166, 200, 0.06), transparent 38%)',
+            'radial-gradient(circle at 80% 10%, var(--mw-glow-a), transparent 42%), radial-gradient(circle at 18% 88%, var(--mw-glow-b), transparent 38%)',
         }}
       />
 
       {/* Desktop Collapsible Left Sidebar */}
       <aside
-        className={`hidden lg:block shrink-0 bg-[var(--mw-bg-sidebar)] border-r border-[#B8A0F5]/14 sticky top-0 h-screen transition-all duration-200 z-20 ${
-          collapsed ? 'w-[76px]' : 'w-64'
+        className={`hidden lg:block shrink-0 bg-[var(--mw-bg-sidebar)] border-r border-[var(--mw-border)] h-screen transition-all duration-200 z-20 ${
+          collapsed ? 'w-[76px]' : 'w-60'
         }`}
       >
         {renderSidebarContent(collapsed)}
@@ -214,12 +216,12 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative w-72 max-w-[85vw] bg-[var(--mw-bg-sidebar)] h-full border-r border-[#B8A0F5]/20 shadow-2xl z-10">
+          <aside className="relative w-72 max-w-[85vw] bg-[var(--mw-bg-sidebar)] h-full border-r border-[var(--mw-border-strong)] shadow-2xl z-10">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation"
-              className="absolute top-4 right-4 p-2 rounded-full text-[#B5B2C5] hover:bg-[#222440]"
+              className="absolute top-4 right-4 p-2 rounded-full text-[var(--mw-text-secondary)] hover:bg-[var(--mw-bg-surface)]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -228,15 +230,15 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </div>
       )}
 
-      {/* Main Content Shell */}
-      <div className="relative flex-1 flex flex-col min-w-0 z-10">
+      {/* Main Content Shell (Single-Screen Viewport on Desktop) */}
+      <div className="relative flex-1 flex flex-col min-w-0 lg:h-screen lg:overflow-hidden z-10">
         {/* Mobile Top Bar */}
-        <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-[#B8A0F5]/14 bg-[var(--mw-bg-sidebar)]/95 sticky top-0 z-30 backdrop-blur-md">
+        <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-[var(--mw-border)] bg-[var(--mw-bg-sidebar)]/95 sticky top-0 z-30 backdrop-blur-md">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation"
-            className="p-2 rounded-xl text-[#F5F2FA] hover:bg-[#222440]"
+            className="p-2 rounded-xl text-[var(--mw-text-primary)] hover:bg-[var(--mw-bg-surface)]"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -244,7 +246,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           <button
             type="button"
             onClick={() => setQuickVentOpen(true)}
-            className="p-2 rounded-xl bg-[#B8A0F5]/18 text-[#F0CD83]"
+            className="p-2 rounded-xl mw-surface text-[var(--mw-accent-gold)]"
             aria-label="Just Let Me Write"
           >
             <Feather className="w-4 h-4" />
@@ -252,17 +254,17 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </header>
 
         {showGentleReminder && (
-          <div className="mx-4 sm:mx-8 mt-4 px-4 py-3 rounded-2xl bg-[#1B1D35] border border-[#B8A0F5]/25 flex items-center justify-between gap-3 text-xs sm:text-sm text-[#F5F2FA]">
-            <div className="flex items-center gap-2.5">
-              <Bell className="w-4 h-4 text-[#F0CD83] shrink-0" />
-              <span className="text-[#B5B2C5]">
+          <div className="shrink-0 mx-4 sm:mx-8 mt-3 px-4 py-2 rounded-2xl mw-card flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2">
+              <Bell className="w-3.5 h-3.5 text-[var(--mw-accent-gold)] shrink-0" />
+              <span className="text-[var(--mw-text-secondary)]">
                 Whenever you feel like it, your quiet space is here for a few honest lines—no pressure at all.
               </span>
             </div>
             <button
               type="button"
               onClick={() => setReminderDismissed(true)}
-              className="text-xs text-[#B8A0F5] underline shrink-0 hover:opacity-80 cursor-pointer"
+              className="text-xs text-[var(--mw-accent-primary)] underline shrink-0 hover:opacity-80 cursor-pointer"
             >
               Dismiss
             </button>
@@ -271,10 +273,10 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
         <motion.main
           key={location.pathname}
-          initial={settings?.gentle_animations === false ? false : { opacity: 0, y: 6 }}
+          initial={settings?.gentle_animations === false ? false : { opacity: 0, y: 5 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: 'easeOut' }}
-          className="flex-1 px-4 sm:px-8 lg:px-10 py-6 sm:py-8 max-w-7xl w-full mx-auto"
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="flex-1 min-h-0 lg:overflow-hidden px-4 sm:px-6 lg:px-8 py-4 sm:py-5 max-w-7xl w-full mx-auto flex flex-col"
         >
           {children}
         </motion.main>

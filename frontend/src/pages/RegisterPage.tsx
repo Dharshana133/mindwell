@@ -54,34 +54,36 @@ export const RegisterPage: React.FC = () => {
       />
 
       <div className="relative z-10 max-w-md w-full mx-auto">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-6">
           <Link to="/" aria-label="Mindwell home">
             <MindwellLogo size="md" showTagline />
           </Link>
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs text-[#B5B2C5] hover:text-[#F5F2FA] transition"
+            className="inline-flex items-center gap-1.5 text-xs text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)] transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Home
           </Link>
         </div>
 
-        <div className="mw-card rounded-3xl p-8">
-          <h1 className="font-serif text-3xl font-semibold text-[#F5F2FA]">Create your space</h1>
-          <p className="text-sm text-[#B5B2C5] mt-1.5">
+        <div className="mw-card rounded-3xl p-7">
+          <h1 className="font-serif text-3xl font-semibold text-[var(--mw-text-primary)]">
+            Create your space
+          </h1>
+          <p className="text-sm text-[var(--mw-text-secondary)] mt-1">
             A calm, personal place for everything you want to write down.
           </p>
 
           {error && (
-            <div className="mt-5 p-3.5 rounded-2xl bg-[#E4A6C8]/12 border border-[#E4A6C8]/30 text-sm text-[#E4A6C8]">
+            <div className="mt-4 p-3 rounded-2xl mw-surface text-sm text-[var(--mw-accent-rose)]">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
             <div>
-              <label htmlFor="name" className="block text-xs font-medium text-[#B5B2C5] mb-1.5">
+              <label htmlFor="name" className="block text-xs font-medium text-[var(--mw-text-secondary)] mb-1">
                 First name or nickname
               </label>
               <input
@@ -91,13 +93,13 @@ export const RegisterPage: React.FC = () => {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="How should we greet you?"
-                className="w-full px-4 py-2.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none focus:border-[#B8A0F5]"
+                className="w-full px-4 py-2 rounded-xl mw-input text-sm"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="email" className="block text-xs font-medium text-[#B5B2C5] mb-1.5">
+              <label htmlFor="email" className="block text-xs font-medium text-[var(--mw-text-secondary)] mb-1">
                 Email
               </label>
               <input
@@ -107,13 +109,13 @@ export const RegisterPage: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full px-4 py-2.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none focus:border-[#B8A0F5]"
+                className="w-full px-4 py-2 rounded-xl mw-input text-sm"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-xs font-medium text-[#B5B2C5] mb-1.5">
+              <label htmlFor="password" className="block text-xs font-medium text-[var(--mw-text-secondary)] mb-1">
                 Password
               </label>
               <input
@@ -123,13 +125,13 @@ export const RegisterPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 8 characters"
-                className="w-full px-4 py-2.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none focus:border-[#B8A0F5]"
+                className="w-full px-4 py-2 rounded-xl mw-input text-sm"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="confirmPassword" className="block text-xs font-medium text-[#B5B2C5] mb-1.5">
+              <label htmlFor="confirmPassword" className="block text-xs font-medium text-[var(--mw-text-secondary)] mb-1">
                 Confirm password
               </label>
               <input
@@ -139,12 +141,12 @@ export const RegisterPage: React.FC = () => {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat your password"
-                className="w-full px-4 py-2.5 rounded-xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none focus:border-[#B8A0F5]"
+                className="w-full px-4 py-2 rounded-xl mw-input text-sm"
                 required
               />
             </div>
 
-            <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-[#8BCFC1]/10 border border-[#8BCFC1]/20 text-xs text-[#8BCFC1]">
+            <div className="flex items-start gap-2.5 p-3 rounded-2xl mw-surface text-xs text-[var(--mw-accent-teal)]">
               <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
               <span>
                 Your journal entries and letters belong solely to your account and are never scored or analyzed.
@@ -154,16 +156,16 @@ export const RegisterPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full mt-2 py-3 rounded-full bg-gradient-to-r from-[#B8A0F5] to-[#E4A6C8] text-[#10111F] text-sm font-semibold hover:opacity-95 disabled:opacity-60 transition flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full mt-2 py-2.5 rounded-full mw-btn-primary text-sm font-semibold hover:opacity-95 disabled:opacity-60 transition flex items-center justify-center gap-2 cursor-pointer"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               {submitting ? 'Setting up your space...' : 'Create space'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-[#B5B2C5]">
+          <p className="mt-5 text-center text-sm text-[var(--mw-text-secondary)]">
             Already have a space?{' '}
-            <Link to="/login" className="text-[#B8A0F5] font-medium hover:underline">
+            <Link to="/login" className="text-[var(--mw-accent-primary)] font-medium hover:underline">
               Sign in
             </Link>
           </p>

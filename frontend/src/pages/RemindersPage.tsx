@@ -14,13 +14,6 @@ import { PageHeader } from '../components/PageHeader';
 import { api } from '../services/api';
 import type { FavoriteQuote, Quote } from '../types';
 
-const CATEGORY_ACCENTS = [
-  'border-[#B8A0F5]/30 text-[#B8A0F5]',
-  'border-[#E4A6C8]/30 text-[#E4A6C8]',
-  'border-[#8BCFC1]/30 text-[#8BCFC1]',
-  'border-[#F0CD83]/30 text-[#F0CD83]',
-];
-
 export const RemindersPage: React.FC = () => {
   const [categories, setCategories] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -128,7 +121,7 @@ export const RemindersPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="lg:h-full lg:min-h-0 flex flex-col gap-4">
       <PageHeader
         title="A Little Reminder"
         subtitle="Gentle words chosen whenever you feel like reading one—never inferred from your journal."
@@ -139,8 +132,8 @@ export const RemindersPage: React.FC = () => {
               onClick={() => setViewMode('explore')}
               className={`px-4 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
                 viewMode === 'explore'
-                  ? 'bg-[#B8A0F5] text-[#10111F]'
-                  : 'mw-surface text-[#B5B2C5] hover:text-[#F5F2FA]'
+                  ? 'bg-[var(--mw-accent-primary)] text-[var(--mw-on-primary)]'
+                  : 'mw-surface text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)]'
               }`}
             >
               Browse Quotes
@@ -150,8 +143,8 @@ export const RemindersPage: React.FC = () => {
               onClick={() => setViewMode('favorites')}
               className={`px-4 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
                 viewMode === 'favorites'
-                  ? 'bg-[#E4A6C8] text-[#10111F]'
-                  : 'mw-surface text-[#B5B2C5] hover:text-[#F5F2FA]'
+                  ? 'bg-[var(--mw-accent-rose)] text-[var(--mw-on-primary)]'
+                  : 'mw-surface text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)]'
               }`}
             >
               Saved Quotes ({favorites.length})
@@ -161,18 +154,16 @@ export const RemindersPage: React.FC = () => {
       />
 
       {notice && (
-        <div className="px-4 py-2.5 rounded-2xl bg-[#8BCFC1]/14 border border-[#8BCFC1]/30 text-[#8BCFC1] text-sm font-medium">
+        <div className="shrink-0 px-4 py-2 rounded-2xl mw-surface text-[var(--mw-accent-teal)] text-xs font-medium">
           {notice}
         </div>
       )}
 
       {viewMode === 'explore' ? (
-        <>
-          {/* Category Filter Pills */}
-          <div className="flex flex-wrap gap-2">
-            {['All', ...categories].map((cat, idx) => {
+        <div className="flex-1 min-h-0 flex flex-col gap-4">
+          <div className="shrink-0 flex flex-wrap gap-2">
+            {['All', ...categories].map((cat) => {
               const isActive = selectedCategory === cat;
-              const accentClass = CATEGORY_ACCENTS[idx % CATEGORY_ACCENTS.length];
               return (
                 <button
                   key={cat}
@@ -180,8 +171,8 @@ export const RemindersPage: React.FC = () => {
                   onClick={() => handleCategorySelect(cat)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
                     isActive
-                      ? 'bg-[#B8A0F5] border-[#B8A0F5] text-[#10111F] font-semibold'
-                      : `bg-[var(--mw-bg-card)] ${accentClass} hover:bg-[#222440]`
+                      ? 'bg-[var(--mw-accent-primary)] border-[var(--mw-accent-primary)] text-[var(--mw-on-primary)] font-semibold'
+                      : 'mw-surface text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)] hover:border-[var(--mw-border-strong)]'
                   }`}
                 >
                   {cat}
@@ -190,127 +181,134 @@ export const RemindersPage: React.FC = () => {
             })}
           </div>
 
-          {/* Featured Quote Card */}
-          <motion.div
-            key={currentQuote?.id || 'loading'}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden mw-card rounded-3xl p-8 sm:p-12 max-w-4xl"
-          >
-            <div
-              className="absolute inset-0 pointer-events-none opacity-75"
-              style={{
-                background:
-                  'radial-gradient(circle at 85% 15%, rgba(184, 160, 245, 0.16), transparent 48%), radial-gradient(circle at 12% 90%, rgba(228, 166, 200, 0.1), transparent 45%)',
-              }}
-            />
+          <div className="flex-1 min-h-0 flex items-center justify-center">
+            <motion.div
+              key={currentQuote?.id || 'loading'}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="relative overflow-hidden mw-card rounded-3xl p-7 sm:p-11 max-w-4xl w-full"
+            >
+              <div
+                className="absolute inset-0 pointer-events-none opacity-80"
+                style={{
+                  background:
+                    'radial-gradient(circle at 85% 15%, var(--mw-glow-a), transparent 48%), radial-gradient(circle at 12% 90%, var(--mw-glow-b), transparent 45%)',
+                }}
+              />
 
-            <div className="relative z-10">
-              {loadingQuote || !currentQuote ? (
-                <div className="space-y-4">
-                  <div className="h-6 w-28 rounded-full bg-[#222440] animate-pulse" />
-                  <div className="h-20 rounded-2xl bg-[#222440] animate-pulse" />
-                  <div className="h-4 w-36 rounded-full bg-[#222440] animate-pulse" />
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-3 py-1 rounded-full bg-[#B8A0F5]/15 border border-[#B8A0F5]/30 text-[#B8A0F5] text-xs font-medium">
-                      {currentQuote.category}
-                    </span>
-                    {currentQuote.is_original && (
-                      <span className="text-[11px] text-[#F0CD83]">Mindwell original</span>
-                    )}
+              <div className="relative z-10">
+                {loadingQuote || !currentQuote ? (
+                  <div className="space-y-4">
+                    <div className="h-6 w-28 rounded-full bg-[var(--mw-bg-surface)] animate-pulse" />
+                    <div className="h-20 rounded-2xl bg-[var(--mw-bg-surface)] animate-pulse" />
+                    <div className="h-4 w-36 rounded-full bg-[var(--mw-bg-surface)] animate-pulse" />
                   </div>
-
-                  <blockquote className="font-serif text-2xl sm:text-4xl leading-relaxed text-[#F5F2FA]">
-                    “{currentQuote.text}”
-                  </blockquote>
-
-                  <p className="text-sm font-medium text-[#E4A6C8]">— {currentQuote.author}</p>
-
-                  <div className="pt-5 border-t border-[#B8A0F5]/14 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => fetchQuote(selectedCategory, currentQuote.id)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#8BCFC1] text-[#10111F] text-xs font-semibold hover:opacity-90 transition cursor-pointer"
-                      >
-                        <RefreshCw className="w-3.5 h-3.5" />
-                        Another Reminder
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleSurpriseMe}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F0CD83]/18 border border-[#F0CD83]/35 text-[#F0CD83] text-xs font-medium hover:bg-[#F0CD83]/28 transition cursor-pointer"
-                      >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        Surprise Me
-                      </button>
+                ) : (
+                  <div className="space-y-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-3 py-1 rounded-full mw-surface text-[var(--mw-accent-primary)] text-xs font-medium">
+                        {currentQuote.category}
+                      </span>
+                      {currentQuote.is_original && (
+                        <span className="text-[11px] text-[var(--mw-accent-gold)]">
+                          Mindwell original
+                        </span>
+                      )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleToggleFavorite}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border transition cursor-pointer ${
-                          currentQuote.is_favorite
-                            ? 'bg-[#E4A6C8]/20 border-[#E4A6C8]/40 text-[#E4A6C8]'
-                            : 'mw-surface text-[#B5B2C5] hover:text-[#F5F2FA]'
-                        }`}
-                      >
-                        <Heart
-                          className={`w-3.5 h-3.5 ${
-                            currentQuote.is_favorite ? 'fill-[#E4A6C8] text-[#E4A6C8]' : ''
+                    <blockquote className="font-serif text-2xl sm:text-4xl leading-relaxed text-[var(--mw-text-primary)]">
+                      “{currentQuote.text}”
+                    </blockquote>
+
+                    <p className="text-sm font-medium text-[var(--mw-accent-rose)]">
+                      — {currentQuote.author}
+                    </p>
+
+                    <div className="pt-4 border-t border-[var(--mw-border)] flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => fetchQuote(selectedCategory, currentQuote.id)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--mw-accent-teal)] text-[var(--mw-on-primary)] text-xs font-semibold hover:opacity-90 transition cursor-pointer"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          Another Reminder
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleSurpriseMe}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full mw-surface text-[var(--mw-accent-gold)] text-xs font-medium hover:border-[var(--mw-border-strong)] transition cursor-pointer"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          Surprise Me
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleToggleFavorite}
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border transition cursor-pointer ${
+                            currentQuote.is_favorite
+                              ? 'bg-[var(--mw-bg-elevated)] border-[var(--mw-accent-rose)] text-[var(--mw-accent-rose)]'
+                              : 'mw-surface text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)]'
                           }`}
-                        />
-                        {currentQuote.is_favorite ? 'Favorited' : 'Favorite'}
-                      </button>
+                        >
+                          <Heart
+                            className={`w-3.5 h-3.5 ${
+                              currentQuote.is_favorite
+                                ? 'fill-[var(--mw-accent-rose)] text-[var(--mw-accent-rose)]'
+                                : ''
+                            }`}
+                          />
+                          {currentQuote.is_favorite ? 'Favorited' : 'Favorite'}
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(currentQuote)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs mw-surface text-[#B5B2C5] hover:text-[#F5F2FA] transition cursor-pointer"
-                      >
-                        {copied ? (
-                          <Check className="w-3.5 h-3.5 text-[#8BCFC1]" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                        {copied ? 'Copied' : 'Copy'}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(currentQuote)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs mw-surface text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)] transition cursor-pointer"
+                        >
+                          {copied ? (
+                            <Check className="w-3.5 h-3.5 text-[var(--mw-accent-teal)]" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                          {copied ? 'Copied' : 'Copy'}
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => handleShare(currentQuote)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs mw-surface text-[#B5B2C5] hover:text-[#F5F2FA] transition cursor-pointer"
-                      >
-                        <Share2 className="w-3.5 h-3.5" />
-                        Share
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => handleShare(currentQuote)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs mw-surface text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)] transition cursor-pointer"
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                          Share
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={handleSaveToMySpace}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs bg-[#B8A0F5]/16 border border-[#B8A0F5]/30 text-[#B8A0F5] font-medium hover:bg-[#B8A0F5]/26 transition cursor-pointer"
-                      >
-                        <BookmarkPlus className="w-3.5 h-3.5" />
-                        Save to My Space
-                      </button>
+                        <button
+                          type="button"
+                          onClick={handleSaveToMySpace}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs mw-surface text-[var(--mw-accent-primary)] font-medium hover:border-[var(--mw-border-strong)] transition cursor-pointer"
+                        >
+                          <BookmarkPlus className="w-3.5 h-3.5" />
+                          Save to My Space
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
-            </div>
-          </motion.div>
-        </>
+                )}
+              </div>
+            </motion.div>
+          </div>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-1 md:grid-cols-2 gap-4 content-start">
           {favorites.length === 0 ? (
             <div className="md:col-span-2 py-12 text-center mw-card rounded-3xl">
-              <Heart className="w-7 h-7 text-[#E4A6C8] mx-auto mb-2" />
-              <p className="font-serif text-xl text-[#F5F2FA]">No saved quotes yet</p>
-              <p className="text-sm text-[#B5B2C5] mt-1">
+              <Heart className="w-7 h-7 text-[var(--mw-accent-rose)] mx-auto mb-2" />
+              <p className="font-serif text-xl text-[var(--mw-text-primary)]">No saved quotes yet</p>
+              <p className="text-sm text-[var(--mw-text-secondary)] mt-1">
                 Tap Favorite on any reminder to keep it close here.
               </p>
             </div>
@@ -318,23 +316,23 @@ export const RemindersPage: React.FC = () => {
             favorites.map((fav) => (
               <div
                 key={fav.id}
-                className="p-6 rounded-3xl mw-card flex flex-col justify-between gap-4"
+                className="p-5 rounded-3xl mw-card flex flex-col justify-between gap-3"
               >
                 <div>
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#B8A0F5]/15 border border-[#B8A0F5]/25 text-[#B8A0F5] text-[11px] font-medium mb-3">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full mw-surface text-[var(--mw-accent-primary)] text-[11px] font-medium mb-2.5">
                     {fav.quote.category}
                   </span>
-                  <p className="font-serif text-xl leading-relaxed text-[#F5F2FA]">
+                  <p className="font-serif text-xl leading-relaxed text-[var(--mw-text-primary)]">
                     “{fav.quote.text}”
                   </p>
-                  <p className="text-xs text-[#E4A6C8] mt-2">— {fav.quote.author}</p>
+                  <p className="text-xs text-[var(--mw-accent-rose)] mt-2">— {fav.quote.author}</p>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#B8A0F5]/12">
+                <div className="flex items-center justify-end gap-2 pt-2.5 border-t border-[var(--mw-border)]">
                   <button
                     type="button"
                     onClick={() => handleCopy(fav.quote)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs text-[#B5B2C5] hover:bg-[#222440] hover:text-[#F5F2FA] cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs text-[var(--mw-text-secondary)] hover:bg-[var(--mw-bg-surface)] hover:text-[var(--mw-text-primary)] cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     Copy
@@ -342,7 +340,7 @@ export const RemindersPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleRemoveFavorite(fav.quote_id)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs text-[#E4A6C8] hover:bg-[#E4A6C8]/15 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs text-[var(--mw-accent-rose)] hover:bg-[var(--mw-bg-surface)] cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Remove

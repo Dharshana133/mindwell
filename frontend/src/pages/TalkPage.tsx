@@ -8,7 +8,6 @@ import {
   Edit3,
   Eraser,
   Heart,
-  Info,
   Loader2,
   MessageCircleHeart,
   Plus,
@@ -50,7 +49,6 @@ export const TalkPage: React.FC = () => {
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [savedIds, setSavedIds] = useState<Set<number>>(new Set());
   const [sharedEntry, setSharedEntry] = useState<JournalEntry | null>(null);
-  const [aiConfigured, setAiConfigured] = useState<boolean>(true);
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -169,7 +167,6 @@ export const TalkPage: React.FC = () => {
         shared_journal_entry_id: sharedEntry ? sharedEntry.id : null,
       });
 
-      setAiConfigured(res.ai_configured);
       setMessages((prev) => [
         ...prev.filter((m) => m.id !== optimisticUser.id),
         res.user_message,
@@ -252,7 +249,7 @@ export const TalkPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="lg:h-full lg:min-h-0 flex flex-col gap-3">
       <PageHeader
         title="Talk it out"
         subtitle="A calm, supportive conversation partner—here to listen without judgment."
@@ -261,10 +258,10 @@ export const TalkPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleModeChange('listen')}
-              className={`px-4 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
                 mode === 'listen'
-                  ? 'bg-[#B8A0F5] text-[#10111F] font-semibold'
-                  : 'text-[#B5B2C5] hover:text-[#F5F2FA]'
+                  ? 'bg-[var(--mw-accent-primary)] text-[var(--mw-on-primary)] font-semibold'
+                  : 'text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)]'
               }`}
             >
               Listen Mode
@@ -272,10 +269,10 @@ export const TalkPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleModeChange('think')}
-              className={`px-4 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
                 mode === 'think'
-                  ? 'bg-[#8BCFC1] text-[#10111F] font-semibold'
-                  : 'text-[#B5B2C5] hover:text-[#F5F2FA]'
+                  ? 'bg-[var(--mw-accent-teal)] text-[var(--mw-on-primary)] font-semibold'
+                  : 'text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)]'
               }`}
             >
               Help Me Think Mode
@@ -285,41 +282,34 @@ export const TalkPage: React.FC = () => {
       />
 
       {toast && (
-        <div className="px-4 py-2.5 rounded-2xl bg-[#8BCFC1]/14 border border-[#8BCFC1]/30 text-[#8BCFC1] text-sm font-medium">
+        <div className="shrink-0 px-4 py-2 rounded-2xl mw-surface text-[var(--mw-accent-teal)] text-xs font-medium">
           {toast}
         </div>
       )}
 
-      {!aiConfigured && (
-        <div className="p-3.5 rounded-2xl bg-[#B8A0F5]/10 border border-[#B8A0F5]/25 text-xs text-[#B5B2C5] flex items-center gap-2">
-          <Info className="w-4 h-4 text-[#B8A0F5] shrink-0" />
-          <span>
-            Gemini API key is not set in the backend `.env` yet—Talk it out is currently using gentle fallback replies.
-          </span>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 h-[calc(100vh-14.5rem)] min-h-[520px]">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Conversation History Panel */}
-        <aside className="lg:col-span-4 xl:col-span-3 mw-card rounded-3xl p-4 flex flex-col min-h-0">
+        <aside className="lg:col-span-4 xl:col-span-3 mw-card rounded-3xl p-4 flex flex-col min-h-[220px] lg:min-h-0">
           <button
             type="button"
             onClick={handleNewConversation}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#B8A0F5] to-[#E4A6C8] text-[#10111F] text-sm font-semibold hover:opacity-95 transition mb-3 cursor-pointer shrink-0"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl mw-btn-primary text-xs sm:text-sm font-semibold hover:opacity-95 transition mb-3 cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" />
             New conversation
           </button>
 
-          <div className="flex-1 overflow-y-auto space-y-1.5 pr-1">
+          <div className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-1">
             {loadingConvos ? (
               <div className="space-y-2">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-12 rounded-xl bg-[#222440] animate-pulse" />
+                  <div key={i} className="h-12 rounded-xl bg-[var(--mw-bg-surface)] animate-pulse" />
                 ))}
               </div>
             ) : conversations.length === 0 ? (
-              <p className="text-xs text-[#84819B] text-center py-8">No previous conversations yet.</p>
+              <p className="text-xs text-[var(--mw-text-muted)] text-center py-8">
+                No previous conversations yet.
+              </p>
             ) : (
               conversations.map((c) => (
                 <div
@@ -327,8 +317,8 @@ export const TalkPage: React.FC = () => {
                   onClick={() => selectConversation(c.id)}
                   className={`group p-3 rounded-2xl border transition cursor-pointer ${
                     activeConversation?.id === c.id
-                      ? 'bg-[#B8A0F5]/14 border-[#B8A0F5]/35'
-                      : 'bg-[#222440]/55 border-transparent hover:bg-[#222440]'
+                      ? 'bg-[var(--mw-bg-elevated)] border-[var(--mw-border-strong)]'
+                      : 'bg-[var(--mw-bg-surface)]/55 border-transparent hover:bg-[var(--mw-bg-surface)]'
                   }`}
                 >
                   {renamingId === c.id ? (
@@ -344,14 +334,16 @@ export const TalkPage: React.FC = () => {
                         value={renameText}
                         onChange={(e) => setRenameText(e.target.value)}
                         onBlur={() => handleRenameSubmit(c.id)}
-                        className="w-full px-2 py-1 text-xs rounded-lg bg-[#10111F] border border-[#B8A0F5]/35 text-[#F5F2FA] focus:outline-none"
+                        className="w-full px-2 py-1 text-xs rounded-lg mw-input"
                       />
                     </form>
                   ) : (
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#F5F2FA] truncate">{c.title}</p>
-                        <p className="text-[11px] text-[#84819B]">
+                        <p className="text-sm font-medium text-[var(--mw-text-primary)] truncate">
+                          {c.title}
+                        </p>
+                        <p className="text-[11px] text-[var(--mw-text-muted)]">
                           {c.mode === 'think' ? 'Help Me Think' : 'Listen'} •{' '}
                           {formatFriendlyDate(c.updated_at)}
                         </p>
@@ -365,7 +357,7 @@ export const TalkPage: React.FC = () => {
                             setRenameText(c.title);
                           }}
                           aria-label="Rename conversation"
-                          className="p-1 text-[#B5B2C5] hover:text-[#F5F2FA] cursor-pointer"
+                          className="p-1 text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)] cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -376,7 +368,7 @@ export const TalkPage: React.FC = () => {
                             handleDeleteConversation(c.id);
                           }}
                           aria-label="Delete conversation"
-                          className="p-1 text-[#B5B2C5] hover:text-[#E4A6C8] cursor-pointer"
+                          className="p-1 text-[var(--mw-text-secondary)] hover:text-[var(--mw-accent-rose)] cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -390,14 +382,14 @@ export const TalkPage: React.FC = () => {
         </aside>
 
         {/* Main Chat Panel */}
-        <section className="lg:col-span-8 xl:col-span-9 mw-card rounded-3xl flex flex-col min-h-0 overflow-hidden">
+        <section className="lg:col-span-8 xl:col-span-9 mw-card rounded-3xl flex flex-col min-h-[420px] lg:min-h-0 overflow-hidden">
           {/* Chat Header */}
-          <div className="px-5 py-3.5 border-b border-[#B8A0F5]/14 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="px-5 py-3 border-b border-[var(--mw-border)] flex flex-wrap items-center justify-between gap-2 shrink-0">
             <div>
-              <p className="font-medium text-sm text-[#F5F2FA]">
+              <p className="font-medium text-sm text-[var(--mw-text-primary)]">
                 {activeConversation?.title || 'Start a gentle conversation'}
               </p>
-              <p className="text-xs text-[#B5B2C5]">
+              <p className="text-xs text-[var(--mw-text-secondary)]">
                 {mode === 'listen'
                   ? 'Listen Mode — concise reflection, no unsolicited advice'
                   : 'Help Me Think Mode — gentle questions to explore your thoughts'}
@@ -409,7 +401,7 @@ export const TalkPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleSaveToJournal()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#8BCFC1]/15 border border-[#8BCFC1]/25 text-[#8BCFC1] text-xs font-medium hover:bg-[#8BCFC1]/25 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full mw-surface text-[var(--mw-accent-teal)] text-xs font-medium hover:border-[var(--mw-border-strong)] transition cursor-pointer"
                 >
                   <BookOpen className="w-3.5 h-3.5" />
                   Save to Journal
@@ -417,7 +409,7 @@ export const TalkPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleClearHistory}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full mw-surface text-[#B5B2C5] text-xs hover:text-[#E4A6C8] transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full mw-surface text-[var(--mw-text-secondary)] text-xs hover:text-[var(--mw-accent-rose)] transition cursor-pointer"
                 >
                   <Eraser className="w-3.5 h-3.5" />
                   Clear history
@@ -428,12 +420,12 @@ export const TalkPage: React.FC = () => {
 
           {/* Shared Journal Banner */}
           {sharedEntry && (
-            <div className="mx-5 mt-4 p-3.5 rounded-2xl bg-[#B8A0F5]/14 border border-[#B8A0F5]/30 flex items-start justify-between gap-3 shrink-0">
-              <div className="text-xs text-[#F5F2FA] space-y-1">
-                <p className="font-semibold text-[#B8A0F5]">
+            <div className="mx-5 mt-3 p-3 rounded-2xl mw-surface flex items-start justify-between gap-3 shrink-0">
+              <div className="text-xs space-y-0.5">
+                <p className="font-semibold text-[var(--mw-accent-primary)]">
                   Explicitly sharing journal entry: {sharedEntry.title || 'Untitled entry'}
                 </p>
-                <p className="line-clamp-2 text-[#B5B2C5]">{sharedEntry.content}</p>
+                <p className="line-clamp-2 text-[var(--mw-text-secondary)]">{sharedEntry.content}</p>
               </div>
               <button
                 type="button"
@@ -442,7 +434,7 @@ export const TalkPage: React.FC = () => {
                   setSearchParams({});
                 }}
                 aria-label="Remove shared entry"
-                className="p-1 text-[#B5B2C5] hover:text-[#F5F2FA] rounded-full cursor-pointer"
+                className="p-1 text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)] rounded-full cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -450,15 +442,17 @@ export const TalkPage: React.FC = () => {
           )}
 
           {/* Message Stream */}
-          <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
+          <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-3.5">
             {messages.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center max-w-lg mx-auto py-8 space-y-5">
-                <div className="w-12 h-12 rounded-2xl bg-[#B8A0F5]/14 border border-[#B8A0F5]/25 text-[#B8A0F5] flex items-center justify-center">
-                  <MessageCircleHeart className="w-6 h-6" />
+              <div className="h-full flex flex-col items-center justify-center text-center max-w-lg mx-auto py-4 space-y-4">
+                <div className="w-11 h-11 rounded-2xl mw-surface text-[var(--mw-accent-primary)] flex items-center justify-center">
+                  <MessageCircleHeart className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="font-serif text-2xl font-medium text-[#F5F2FA]">Take your time</h2>
-                  <p className="text-sm text-[#B5B2C5] mt-1">
+                  <h2 className="font-serif text-2xl font-medium text-[var(--mw-text-primary)]">
+                    Take your time
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[var(--mw-text-secondary)] mt-1">
                     Say whatever feels easiest, or pick a gentle starting point below.
                   </p>
                 </div>
@@ -468,7 +462,7 @@ export const TalkPage: React.FC = () => {
                       key={starter}
                       type="button"
                       onClick={() => handleSend(starter)}
-                      className="p-3.5 rounded-2xl mw-surface hover:border-[#B8A0F5]/40 text-xs text-[#B5B2C5] hover:text-[#F5F2FA] leading-relaxed transition cursor-pointer"
+                      className="p-3 rounded-2xl mw-surface hover:border-[var(--mw-border-strong)] text-xs text-[var(--mw-text-secondary)] hover:text-[var(--mw-text-primary)] leading-relaxed transition cursor-pointer"
                     >
                       “{starter}”
                     </button>
@@ -484,23 +478,25 @@ export const TalkPage: React.FC = () => {
                     className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
                   >
                     <div
-                      className={`max-w-[85%] sm:max-w-[75%] rounded-3xl px-5 py-3.5 text-sm leading-relaxed ${
+                      className={`max-w-[85%] sm:max-w-[75%] rounded-3xl px-4 py-3 text-sm leading-relaxed ${
                         isUser
-                          ? 'bg-gradient-to-br from-[#B8A0F5]/25 to-[#E4A6C8]/20 border border-[#B8A0F5]/30 text-[#F5F2FA] rounded-br-md'
-                          : 'bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/16 text-[#F5F2FA] rounded-bl-md'
+                          ? 'bg-[var(--mw-bg-elevated)] border border-[var(--mw-border-strong)] text-[var(--mw-text-primary)] rounded-br-md'
+                          : 'mw-surface text-[var(--mw-text-primary)] rounded-bl-md'
                       }`}
                     >
                       <p className="whitespace-pre-wrap">{msg.content}</p>
                       {!isUser && (
-                        <div className="mt-3 pt-2.5 border-t border-[#B8A0F5]/12 flex flex-wrap items-center gap-3 text-[11px] text-[#B5B2C5]">
+                        <div className="mt-2.5 pt-2 border-t border-[var(--mw-border)] flex flex-wrap items-center gap-3 text-[11px] text-[var(--mw-text-secondary)]">
                           <button
                             type="button"
                             onClick={() => handleSaveWordsINeeded(msg)}
-                            className="inline-flex items-center gap-1 hover:text-[#E4A6C8] transition cursor-pointer"
+                            className="inline-flex items-center gap-1 hover:text-[var(--mw-accent-rose)] transition cursor-pointer"
                           >
                             <Heart
                               className={`w-3.5 h-3.5 ${
-                                savedIds.has(msg.id) ? 'fill-[#E4A6C8] text-[#E4A6C8]' : ''
+                                savedIds.has(msg.id)
+                                  ? 'fill-[var(--mw-accent-rose)] text-[var(--mw-accent-rose)]'
+                                  : ''
                               }`}
                             />
                             {savedIds.has(msg.id) ? 'Saved to Words I Needed' : 'Words I Needed'}
@@ -508,11 +504,11 @@ export const TalkPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleCopy(msg)}
-                            className="inline-flex items-center gap-1 hover:text-[#F5F2FA] transition cursor-pointer"
+                            className="inline-flex items-center gap-1 hover:text-[var(--mw-text-primary)] transition cursor-pointer"
                           >
                             {copiedId === msg.id ? (
                               <>
-                                <Check className="w-3.5 h-3.5 text-[#8BCFC1]" />
+                                <Check className="w-3.5 h-3.5 text-[var(--mw-accent-teal)]" />
                                 Copied
                               </>
                             ) : (
@@ -525,7 +521,7 @@ export const TalkPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleSaveToJournal(msg.id)}
-                            className="inline-flex items-center gap-1 hover:text-[#8BCFC1] transition cursor-pointer"
+                            className="inline-flex items-center gap-1 hover:text-[var(--mw-accent-teal)] transition cursor-pointer"
                           >
                             <Bookmark className="w-3.5 h-3.5" />
                             Save to journal
@@ -540,8 +536,8 @@ export const TalkPage: React.FC = () => {
 
             {sending && (
               <div className="flex justify-start">
-                <div className="px-5 py-3 rounded-3xl mw-surface text-xs text-[#B5B2C5] inline-flex items-center gap-2">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#B8A0F5]" />
+                <div className="px-4 py-2.5 rounded-3xl mw-surface text-xs text-[var(--mw-text-secondary)] inline-flex items-center gap-2">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--mw-accent-primary)]" />
                   <span>Listening thoughtfully...</span>
                 </div>
               </div>
@@ -550,7 +546,7 @@ export const TalkPage: React.FC = () => {
           </div>
 
           {error && (
-            <div className="mx-5 mb-2 px-4 py-2 rounded-xl bg-[#E4A6C8]/15 text-xs text-[#E4A6C8] shrink-0">
+            <div className="mx-5 mb-2 px-4 py-2 rounded-xl mw-surface text-xs text-[var(--mw-accent-rose)] shrink-0">
               {error}
             </div>
           )}
@@ -561,7 +557,7 @@ export const TalkPage: React.FC = () => {
               e.preventDefault();
               handleSend();
             }}
-            className="p-4 border-t border-[#B8A0F5]/14 bg-[#15162A]/70 flex items-end gap-3 shrink-0"
+            className="p-3.5 border-t border-[var(--mw-border)] bg-[var(--mw-bg-sidebar)]/70 flex items-end gap-3 shrink-0"
           >
             <textarea
               rows={2}
@@ -574,13 +570,13 @@ export const TalkPage: React.FC = () => {
                 }
               }}
               placeholder="Share what is on your mind... (Enter to send, Shift+Enter for new line)"
-              className="flex-1 resize-none px-4 py-2.5 rounded-2xl bg-[var(--mw-bg-surface)] border border-[#B8A0F5]/20 text-sm text-[#F5F2FA] placeholder:text-[#84819B] focus:outline-none focus:border-[#B8A0F5]"
+              className="flex-1 resize-none px-4 py-2 rounded-2xl mw-input text-sm"
             />
             <button
               type="submit"
               disabled={sending || !input.trim()}
               aria-label="Send message"
-              className="p-3 rounded-full bg-gradient-to-r from-[#B8A0F5] to-[#E4A6C8] text-[#10111F] hover:opacity-95 disabled:opacity-45 transition cursor-pointer"
+              className="p-3 rounded-full mw-btn-primary hover:opacity-95 disabled:opacity-45 transition cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>
@@ -588,8 +584,8 @@ export const TalkPage: React.FC = () => {
         </section>
       </div>
 
-      <p className="text-xs text-[#84819B] flex items-center gap-1.5">
-        <Sparkles className="w-3.5 h-3.5 text-[#F0CD83] shrink-0" />
+      <p className="shrink-0 text-[11px] text-[var(--mw-text-muted)] flex items-center gap-1.5">
+        <Sparkles className="w-3.5 h-3.5 text-[var(--mw-accent-gold)] shrink-0" />
         Mindwell’s AI companion is not a human, therapist, or mental-health professional. If you are in crisis, please reach out to a trusted person or local emergency support.
       </p>
     </div>
