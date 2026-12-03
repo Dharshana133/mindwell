@@ -9,7 +9,6 @@ import {
   MessageCircleHeart,
   Quote as QuoteIcon,
   Sparkles,
-  SunMedium,
 } from 'lucide-react';
 import { QuickVentModal } from '../components/QuickVentModal';
 import { useAuth } from '../context/AuthContext';
@@ -56,23 +55,23 @@ export const DashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8">
-      {/* Greeting Header */}
+    <div className="h-full min-h-0 flex flex-col gap-4 overflow-hidden">
+      {/* Compact Greeting Header */}
       <motion.section
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2"
+        className="shrink-0 flex flex-wrap items-center justify-between gap-3"
       >
         <div>
-          <p className="text-sm text-[#726961] mb-1">A little space for everything you feel.</p>
-          <h1 className="font-serif text-3xl sm:text-4xl font-medium text-[#2E2925]">
+          <h1 className="font-serif text-2xl sm:text-3xl font-medium text-[#2E2925]">
             {getGreeting()}, {user?.name || 'friend'}
           </h1>
+          <p className="text-xs text-[#726961]">A little space for everything you feel.</p>
         </div>
         <button
           type="button"
           onClick={() => setQuickVentOpen(true)}
-          className="self-start sm:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#6F8D7B] text-white text-sm font-medium hover:bg-[#577362] transition shadow-xs cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#6F8D7B] text-white text-xs sm:text-sm font-medium hover:bg-[#577362] transition shadow-xs cursor-pointer"
         >
           <Feather className="w-4 h-4" />
           Just Let Me Write
@@ -80,136 +79,126 @@ export const DashboardPage: React.FC = () => {
       </motion.section>
 
       {error && (
-        <div className="p-4 rounded-2xl bg-[#F6E9E9] text-sm text-[#8F5558]">{error}</div>
+        <div className="shrink-0 p-3 rounded-2xl bg-[#F6E9E9] text-xs text-[#8F5558]">{error}</div>
       )}
 
-      {/* Quick-Access Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      {/* Quick-Access Cards (3 balanced cards, Comfort Corner removed) */}
+      <section className="shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <Link
           to="/journal"
-          className="group p-6 rounded-3xl bg-[#E8F0EB]/75 border border-[#D2E1D7] hover:bg-[#E8F0EB] transition flex flex-col justify-between"
+          className="group p-4 rounded-2xl bg-[#E8F0EB]/75 border border-[#D2E1D7] hover:bg-[#E8F0EB] transition flex items-center justify-between gap-3"
         >
-          <div>
-            <div className="w-10 h-10 rounded-2xl bg-white/80 text-[#3B5244] flex items-center justify-center mb-4">
-              <BookOpen className="w-5 h-5" />
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-white/80 text-[#3B5244] flex items-center justify-center shrink-0">
+              <BookOpen className="w-4 h-4" />
             </div>
-            <h2 className="font-serif text-lg font-medium text-[#2E2925]">Write in your journal</h2>
-            <p className="text-sm text-[#4F6357] mt-1">Open your private notebook or write an unsent letter.</p>
+            <div className="min-w-0">
+              <h2 className="font-serif text-base font-medium text-[#2E2925] truncate">
+                Write in your journal
+              </h2>
+              <p className="text-xs text-[#4F6357] truncate">Notebook &amp; unsent letters</p>
+            </div>
           </div>
-          <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-[#3B5244]">
-            Open notebook <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition" />
-          </span>
+          <ArrowRight className="w-4 h-4 text-[#3B5244] shrink-0 group-hover:translate-x-0.5 transition" />
         </Link>
 
         <Link
           to="/talk"
-          className="group p-6 rounded-3xl bg-[#EEEAF5]/80 border border-[#DDD6EA] hover:bg-[#EEEAF5] transition flex flex-col justify-between"
+          className="group p-4 rounded-2xl bg-[#EEEAF5]/80 border border-[#DDD6EA] hover:bg-[#EEEAF5] transition flex items-center justify-between gap-3"
         >
-          <div>
-            <div className="w-10 h-10 rounded-2xl bg-white/80 text-[#4E4469] flex items-center justify-center mb-4">
-              <MessageCircleHeart className="w-5 h-5" />
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-white/80 text-[#4E4469] flex items-center justify-center shrink-0">
+              <MessageCircleHeart className="w-4 h-4" />
             </div>
-            <h2 className="font-serif text-lg font-medium text-[#2E2925]">Talk it out</h2>
-            <p className="text-sm text-[#5B5175] mt-1">A gentle conversation partner ready to simply listen.</p>
+            <div className="min-w-0">
+              <h2 className="font-serif text-base font-medium text-[#2E2925] truncate">Talk it out</h2>
+              <p className="text-xs text-[#5B5175] truncate">Calm listening companion</p>
+            </div>
           </div>
-          <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-[#4E4469]">
-            Start a quiet chat <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition" />
-          </span>
+          <ArrowRight className="w-4 h-4 text-[#4E4469] shrink-0 group-hover:translate-x-0.5 transition" />
         </Link>
 
         <Link
           to="/reminders"
-          className="group p-6 rounded-3xl bg-[#F6E9E9]/80 border border-[#ECD4D5] hover:bg-[#F6E9E9] transition flex flex-col justify-between"
+          className="group p-4 rounded-2xl bg-[#F6E9E9]/80 border border-[#ECD4D5] hover:bg-[#F6E9E9] transition flex items-center justify-between gap-3"
         >
-          <div>
-            <div className="w-10 h-10 rounded-2xl bg-white/80 text-[#7E4D50] flex items-center justify-center mb-4">
-              <Sparkles className="w-5 h-5" />
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-white/80 text-[#7E4D50] flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4" />
             </div>
-            <h2 className="font-serif text-lg font-medium text-[#2E2925]">A little reminder</h2>
-            <p className="text-sm text-[#7A5456] mt-1">Soft words and reflections whenever you want one.</p>
-          </div>
-          <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-[#7E4D50]">
-            Browse reminders <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition" />
-          </span>
-        </Link>
-
-        <Link
-          to="/comfort"
-          className="group p-6 rounded-3xl bg-[#E7F0F6]/80 border border-[#D0E1ED] hover:bg-[#E7F0F6] transition flex flex-col justify-between"
-        >
-          <div>
-            <div className="w-10 h-10 rounded-2xl bg-white/80 text-[#3F5C70] flex items-center justify-center mb-4">
-              <SunMedium className="w-5 h-5" />
+            <div className="min-w-0">
+              <h2 className="font-serif text-base font-medium text-[#2E2925] truncate">
+                A little reminder
+              </h2>
+              <p className="text-xs text-[#7A5456] truncate">Gentle words &amp; quotes</p>
             </div>
-            <h2 className="font-serif text-lg font-medium text-[#2E2925]">Comfort corner</h2>
-            <p className="text-sm text-[#4E697C] mt-1">Breathe, ground yourself, or rest in No Words Today.</p>
           </div>
-          <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-[#3F5C70]">
-            Step inside <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition" />
-          </span>
+          <ArrowRight className="w-4 h-4 text-[#7E4D50] shrink-0 group-hover:translate-x-0.5 transition" />
         </Link>
       </section>
 
-      {/* Main Content Grid */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Main Content Grid (fits remaining viewport height cleanly) */}
+      <section className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Recent Journal Entries */}
-        <div className="lg:col-span-2 bg-white/85 border border-[#EAE2D6] rounded-3xl p-6 sm:p-7">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="font-serif text-xl font-medium text-[#2E2925]">Recent journal entries</h2>
+        <div className="lg:col-span-2 bg-white/85 border border-[#EAE2D6] rounded-3xl p-5 flex flex-col min-h-0">
+          <div className="shrink-0 flex items-center justify-between mb-3">
+            <h2 className="font-serif text-lg font-medium text-[#2E2925]">Recent journal entries</h2>
             <Link to="/journal" className="text-xs font-medium text-[#577362] hover:underline">
               View all
             </Link>
           </div>
 
-          {loading ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-20 rounded-2xl bg-[#F4EFE7] animate-pulse" />
-              ))}
-            </div>
-          ) : data && data.recent_entries.length > 0 ? (
-            <div className="space-y-3">
-              {data.recent_entries.map((entry) => (
+          <div className="flex-1 min-h-0 overflow-y-auto pr-1">
+            {loading ? (
+              <div className="space-y-2.5">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-16 rounded-2xl bg-[#F4EFE7] animate-pulse" />
+                ))}
+              </div>
+            ) : data && data.recent_entries.length > 0 ? (
+              <div className="space-y-2.5">
+                {data.recent_entries.map((entry) => (
+                  <Link
+                    key={entry.id}
+                    to={`/journal?entry=${entry.id}`}
+                    className="block p-3.5 rounded-2xl bg-[#FAF7F2] hover:bg-[#F4EFE7] border border-[#EAE2D6]/70 transition"
+                  >
+                    <div className="flex items-center justify-between gap-3 mb-1">
+                      <h3 className="font-medium text-sm text-[#2E2925] truncate">
+                        {entry.title || (entry.is_quick_vent ? 'Quick Vent' : 'Untitled reflection')}
+                      </h3>
+                      <span className="text-xs text-[#968D84] shrink-0">
+                        {formatFriendlyDate(entry.updated_at)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#6B635B] line-clamp-2">{entry.content}</p>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="h-full min-h-[140px] flex flex-col items-center justify-center text-center rounded-2xl bg-[#FAF7F2] border border-dashed border-[#EAE2D6] p-6">
+                <BookOpen className="w-6 h-6 text-[#968D84] mb-2" />
+                <p className="font-serif text-base text-[#4B443E]">Your notebook is waiting quietly</p>
+                <p className="text-xs text-[#726961] mt-1 max-w-sm">
+                  Write a line, a long story, or nothing at all until you feel ready.
+                </p>
                 <Link
-                  key={entry.id}
-                  to={`/journal?entry=${entry.id}`}
-                  className="block p-4 rounded-2xl bg-[#FAF7F2] hover:bg-[#F4EFE7] border border-[#EAE2D6]/70 transition"
+                  to="/journal"
+                  className="inline-flex items-center gap-1.5 mt-3 px-4 py-1.5 rounded-full bg-[#E8F0EB] text-[#3B5244] text-xs font-medium hover:bg-[#D2E1D7] transition"
                 >
-                  <div className="flex items-center justify-between gap-3 mb-1">
-                    <h3 className="font-medium text-sm text-[#2E2925] truncate">
-                      {entry.title || (entry.is_quick_vent ? 'Quick Vent' : 'Untitled reflection')}
-                    </h3>
-                    <span className="text-xs text-[#968D84] shrink-0">
-                      {formatFriendlyDate(entry.updated_at)}
-                    </span>
-                  </div>
-                  <p className="text-sm text-[#6B635B] line-clamp-2">{entry.content}</p>
+                  Write your first entry
                 </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="py-10 px-4 text-center rounded-2xl bg-[#FAF7F2] border border-dashed border-[#EAE2D6]">
-              <BookOpen className="w-7 h-7 text-[#968D84] mx-auto mb-2.5" />
-              <p className="font-serif text-base text-[#4B443E]">Your notebook is waiting quietly</p>
-              <p className="text-sm text-[#726961] mt-1 max-w-sm mx-auto">
-                Write a line, a long story, or nothing at all until you feel ready.
-              </p>
-              <Link
-                to="/journal"
-                className="inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-full bg-[#E8F0EB] text-[#3B5244] text-xs font-medium hover:bg-[#D2E1D7] transition"
-              >
-                Write your first entry
-              </Link>
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Right Column: Saved Comforting Message + Daily Quote */}
-        <div className="space-y-6">
+        {/* Right Column: Daily Quote + Saved Comforting Message */}
+        <div className="min-h-0 grid grid-rows-2 gap-4">
           {/* A Small Daily Quote */}
-          <div className="bg-white/85 border border-[#EAE2D6] rounded-3xl p-6">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-medium uppercase tracking-wider text-[#8D81AC]">
+          <div className="bg-white/85 border border-[#EAE2D6] rounded-3xl p-5 flex flex-col justify-between min-h-0 overflow-hidden">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[#8D81AC]">
                 A small daily quote
               </span>
               {data?.daily_quote && (
@@ -217,7 +206,7 @@ export const DashboardPage: React.FC = () => {
                   type="button"
                   onClick={toggleDailyQuoteFavorite}
                   aria-label="Favorite quote"
-                  className="p-1.5 rounded-full hover:bg-[#F6E9E9] transition cursor-pointer"
+                  className="p-1 rounded-full hover:bg-[#F6E9E9] transition cursor-pointer"
                 >
                   <Heart
                     className={`w-4 h-4 ${
@@ -231,28 +220,29 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             {data?.daily_quote ? (
-              <>
-                <QuoteIcon className="w-5 h-5 text-[#DDD6EA] mb-2" />
-                <p className="font-serif text-base leading-relaxed text-[#2E2925]">
+              <div className="my-auto py-1">
+                <QuoteIcon className="w-4 h-4 text-[#DDD6EA] mb-1" />
+                <p className="font-serif text-sm sm:text-base leading-snug text-[#2E2925] line-clamp-3">
                   “{data.daily_quote.text}”
                 </p>
-                <p className="text-xs text-[#726961] mt-3">— {data.daily_quote.author}</p>
-                <Link
-                  to="/reminders"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#726791] mt-4 hover:underline"
-                >
-                  Explore more reminders <ArrowRight className="w-3 h-3" />
-                </Link>
-              </>
+                <p className="text-xs text-[#726961] mt-1.5">— {data.daily_quote.author}</p>
+              </div>
             ) : (
-              <div className="h-24 rounded-2xl bg-[#F4EFE7] animate-pulse" />
+              <div className="h-16 rounded-2xl bg-[#F4EFE7] animate-pulse" />
             )}
+
+            <Link
+              to="/reminders"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#726791] hover:underline"
+            >
+              Explore more reminders <ArrowRight className="w-3 h-3" />
+            </Link>
           </div>
 
           {/* A Saved Comforting Message */}
-          <div className="bg-white/85 border border-[#EAE2D6] rounded-3xl p-6">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-medium uppercase tracking-wider text-[#6F8D7B]">
+          <div className="bg-white/85 border border-[#EAE2D6] rounded-3xl p-5 flex flex-col justify-between min-h-0 overflow-hidden">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[#6F8D7B]">
                 Words I Needed
               </span>
               <Link to="/my-space" className="text-xs text-[#726961] hover:underline">
@@ -261,22 +251,22 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             {data?.saved_comfort_message ? (
-              <>
-                <p className="text-sm leading-relaxed text-[#4B443E] italic">
+              <div className="my-auto py-1">
+                <p className="text-sm leading-relaxed text-[#4B443E] italic line-clamp-4">
                   “{data.saved_comfort_message.content}”
                 </p>
-                <p className="text-xs text-[#968D84] mt-3">
+                <p className="text-[11px] text-[#968D84] mt-1.5">
                   Saved {formatFriendlyDate(data.saved_comfort_message.created_at)}
                 </p>
-              </>
+              </div>
             ) : (
-              <div className="py-4">
-                <p className="text-sm text-[#726961] leading-relaxed">
-                  When a gentle reply in <strong>Talk it out</strong> brings you comfort, you can save it here to revisit anytime.
+              <div className="my-auto">
+                <p className="text-xs text-[#726961] leading-relaxed">
+                  When a gentle reply in <strong>Talk it out</strong> brings you comfort, save it here to revisit anytime.
                 </p>
                 <Link
                   to="/talk"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#577362] mt-3 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#577362] mt-2 hover:underline"
                 >
                   Visit Talk it out <ArrowRight className="w-3 h-3" />
                 </Link>

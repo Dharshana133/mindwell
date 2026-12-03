@@ -254,12 +254,12 @@ export const TalkPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="h-full min-h-0 flex flex-col gap-3 overflow-hidden">
       {/* Page Title & Mode Switch */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h1 className="font-serif text-3xl font-medium text-[#2E2925]">Talk it out</h1>
-          <p className="text-sm text-[#726961] mt-1">
+          <h1 className="font-serif text-2xl sm:text-3xl font-medium text-[#2E2925]">Talk it out</h1>
+          <p className="text-xs text-[#726961]">
             A calm, supportive conversation partner—here to listen without judgment.
           </p>
         </div>
@@ -268,7 +268,7 @@ export const TalkPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleModeChange('listen')}
-            className={`px-4 py-2 rounded-full text-xs font-medium transition cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
               mode === 'listen' ? 'bg-[#8D81AC] text-white shadow-xs' : 'text-[#4B443E] hover:text-[#2E2925]'
             }`}
           >
@@ -277,7 +277,7 @@ export const TalkPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleModeChange('think')}
-            className={`px-4 py-2 rounded-full text-xs font-medium transition cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
               mode === 'think' ? 'bg-[#6F8D7B] text-white shadow-xs' : 'text-[#4B443E] hover:text-[#2E2925]'
             }`}
           >
@@ -287,13 +287,13 @@ export const TalkPage: React.FC = () => {
       </div>
 
       {toast && (
-        <div className="px-4 py-2.5 rounded-2xl bg-[#E8F0EB] text-[#3B5244] text-sm font-medium">
+        <div className="shrink-0 px-4 py-2 rounded-2xl bg-[#E8F0EB] text-[#3B5244] text-xs font-medium">
           {toast}
         </div>
       )}
 
       {!aiConfigured && (
-        <div className="p-3.5 rounded-2xl bg-[#E7F0F6] border border-[#D0E1ED] text-xs text-[#3F5C70] flex items-center gap-2">
+        <div className="shrink-0 p-3 rounded-2xl bg-[#E7F0F6] border border-[#D0E1ED] text-xs text-[#3F5C70] flex items-center gap-2">
           <Info className="w-4 h-4 shrink-0" />
           <span>
             Gemini API key is not set in the backend `.env` yet—Talk it out is currently using gentle fallback replies.
@@ -301,9 +301,9 @@ export const TalkPage: React.FC = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Conversation Sidebar */}
-        <aside className="lg:col-span-4 xl:col-span-3 bg-white/85 border border-[#EAE2D6] rounded-3xl p-4 flex flex-col max-h-[70vh]">
+        <aside className="lg:col-span-4 xl:col-span-3 bg-white/85 border border-[#EAE2D6] rounded-3xl p-3.5 flex flex-col min-h-0 h-full">
           <button
             type="button"
             onClick={handleNewConversation}
@@ -395,7 +395,7 @@ export const TalkPage: React.FC = () => {
         </aside>
 
         {/* Main Chat Area */}
-        <section className="lg:col-span-8 xl:col-span-9 bg-white/90 border border-[#EAE2D6] rounded-3xl flex flex-col h-[70vh]">
+        <section className="lg:col-span-8 xl:col-span-9 bg-white/90 border border-[#EAE2D6] rounded-3xl flex flex-col min-h-0 h-full">
           {/* Chat Header */}
           <div className="px-5 py-3.5 border-b border-[#EAE2D6]/70 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -596,7 +596,7 @@ export const TalkPage: React.FC = () => {
       </div>
 
       {/* Calm Boundary Footer */}
-      <p className="text-xs text-[#968D84] flex items-center gap-1.5">
+      <p className="shrink-0 text-[11px] text-[#968D84] flex items-center gap-1.5">
         <Sparkles className="w-3.5 h-3.5 shrink-0" />
         Mindwell’s AI companion is not a human, therapist, or mental-health professional. If you are in crisis, please reach out to a trusted person or local emergency support.
       </p>

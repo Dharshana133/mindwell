@@ -111,11 +111,11 @@ export const RemindersPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="h-full min-h-0 flex flex-col gap-4 overflow-hidden">
+      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl font-medium text-[#2E2925]">A Little Reminder</h1>
-          <p className="text-sm text-[#726961] mt-1">
+          <h1 className="font-serif text-2xl sm:text-3xl font-medium text-[#2E2925]">A Little Reminder</h1>
+          <p className="text-xs text-[#726961]">
             Gentle words chosen whenever you feel like reading one—never inferred from your journal.
           </p>
         </div>
@@ -124,7 +124,7 @@ export const RemindersPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setViewMode('explore')}
-            className={`px-4 py-2 rounded-full text-xs font-medium transition cursor-pointer ${
+            className={`px-4 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
               viewMode === 'explore'
                 ? 'bg-[#2E2925] text-[#FAF7F2]'
                 : 'bg-[#F4EFE7] text-[#4B443E] hover:bg-[#EAE2D6]'
@@ -135,7 +135,7 @@ export const RemindersPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setViewMode('favorites')}
-            className={`px-4 py-2 rounded-full text-xs font-medium transition cursor-pointer ${
+            className={`px-4 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
               viewMode === 'favorites'
                 ? 'bg-[#B98386] text-white'
                 : 'bg-[#F4EFE7] text-[#4B443E] hover:bg-[#EAE2D6]'
@@ -147,21 +147,21 @@ export const RemindersPage: React.FC = () => {
       </div>
 
       {notice && (
-        <div className="px-4 py-2.5 rounded-2xl bg-[#E8F0EB] text-[#3B5244] text-sm font-medium">
+        <div className="shrink-0 px-4 py-2 rounded-2xl bg-[#E8F0EB] text-[#3B5244] text-xs font-medium">
           {notice}
         </div>
       )}
 
       {viewMode === 'explore' ? (
-        <>
+        <div className="flex-1 min-h-0 flex flex-col gap-4">
           {/* Category Pills */}
-          <div className="flex flex-wrap gap-2">
+          <div className="shrink-0 flex flex-wrap gap-1.5">
             {['All', ...categories].map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => handleCategorySelect(cat)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
                   selectedCategory === cat
                     ? 'bg-[#8D81AC] text-white shadow-xs'
                     : 'bg-white/85 border border-[#EAE2D6] text-[#4B443E] hover:bg-[#EEEAF5]'
@@ -173,12 +173,13 @@ export const RemindersPage: React.FC = () => {
           </div>
 
           {/* Quote Showcase Card */}
-          <motion.div
-            key={currentQuote?.id || 'loading'}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white/90 border border-[#EAE2D6] rounded-3xl p-8 sm:p-12 shadow-xs max-w-3xl"
-          >
+          <div className="flex-1 min-h-0 flex items-center justify-center">
+            <motion.div
+              key={currentQuote?.id || 'loading'}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-white/90 border border-[#EAE2D6] rounded-3xl p-7 sm:p-10 shadow-xs max-w-3xl w-full"
+            >
             {loadingQuote || !currentQuote ? (
               <div className="space-y-4">
                 <div className="h-6 w-24 rounded-full bg-[#F4EFE7] animate-pulse" />
@@ -270,10 +271,11 @@ export const RemindersPage: React.FC = () => {
                 </div>
               </div>
             )}
-          </motion.div>
-        </>
+            </motion.div>
+          </div>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-1 md:grid-cols-2 gap-4 content-start">
           {favorites.length === 0 ? (
             <div className="md:col-span-2 py-12 text-center bg-white/85 border border-[#EAE2D6] rounded-3xl">
               <Heart className="w-7 h-7 text-[#968D84] mx-auto mb-2" />

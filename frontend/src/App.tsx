@@ -3,7 +3,6 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
-import { ComfortCornerPage } from './pages/ComfortCornerPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { JournalPage } from './pages/JournalPage';
 import { LandingPage } from './pages/LandingPage';
@@ -62,14 +61,6 @@ export function App() {
             }
           />
           <Route
-            path="/comfort"
-            element={
-              <ProtectedPage>
-                <ComfortCornerPage />
-              </ProtectedPage>
-            }
-          />
-          <Route
             path="/my-space"
             element={
               <ProtectedPage>
@@ -85,6 +76,7 @@ export function App() {
               </ProtectedPage>
             }
           />
+          <Route path="/comfort" element={<Navigate to="/dashboard" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

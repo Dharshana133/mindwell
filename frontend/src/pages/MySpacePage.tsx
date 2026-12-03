@@ -247,18 +247,20 @@ export const MySpacePage: React.FC = () => {
       : comfortItems.filter((i) => i.item_type === comfortFilter);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-serif text-3xl font-medium text-[#2E2925]">My Space</h1>
-        <p className="text-sm text-[#726961] mt-1">
+    <div className="h-full min-h-0 flex flex-col gap-3 overflow-hidden">
+      <div className="shrink-0">
+        <h1 className="font-serif text-2xl sm:text-3xl font-medium text-[#2E2925]">My Space</h1>
+        <p className="text-xs text-[#726961]">
           Everything you have kept close: memories, comforting words, quotes, and private writing.
         </p>
       </div>
 
-      {error && <div className="p-3.5 rounded-2xl bg-[#F6E9E9] text-sm text-[#8F5558]">{error}</div>}
+      {error && (
+        <div className="shrink-0 p-3 rounded-2xl bg-[#F6E9E9] text-xs text-[#8F5558]">{error}</div>
+      )}
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-[#EAE2D6] pb-3">
+      <div className="shrink-0 flex flex-wrap gap-2 border-b border-[#EAE2D6] pb-2.5">
         {[
           { id: 'little-things', label: `The Little Things (${memories.length})` },
           { id: 'comfort-collection', label: `Comfort Collection (${comfortItems.length})` },
@@ -273,7 +275,7 @@ export const MySpacePage: React.FC = () => {
             key={item.id}
             type="button"
             onClick={() => setTab(item.id as MySpaceTab)}
-            className={`px-4 py-2 rounded-full text-xs sm:text-sm transition cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs transition cursor-pointer ${
               tab === item.id
                 ? 'bg-[#2E2925] text-[#FAF7F2] font-medium'
                 : 'bg-[#F4EFE7] text-[#4B443E] hover:bg-[#EAE2D6]'
@@ -283,6 +285,8 @@ export const MySpacePage: React.FC = () => {
           </button>
         ))}
       </div>
+
+      <div className="flex-1 min-h-0 overflow-y-auto pr-1">
 
       {/* TAB 1: THE LITTLE THINGS JAR */}
       {tab === 'little-things' && (
@@ -886,6 +890,7 @@ export const MySpacePage: React.FC = () => {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

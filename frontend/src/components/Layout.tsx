@@ -11,7 +11,6 @@ import {
   MessageCircleHeart,
   Settings,
   Sparkles,
-  SunMedium,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -22,7 +21,6 @@ const NAV_ITEMS = [
   { to: '/journal', label: 'Journal', icon: BookOpen },
   { to: '/talk', label: 'Talk it out', icon: MessageCircleHeart },
   { to: '/reminders', label: 'A Little Reminder', icon: Sparkles },
-  { to: '/comfort', label: 'Comfort Corner', icon: SunMedium },
   { to: '/my-space', label: 'My Space', icon: HeartHandshake },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
@@ -60,74 +58,80 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     navigate('/');
   };
 
-  const SidebarContent = (
-    <div className="flex flex-col h-full px-4 py-6">
-      <div className="px-3 mb-6">
-        <NavLink to="/dashboard" className="block" onClick={() => setMobileOpen(false)}>
-          <span className="font-serif text-2xl font-medium tracking-tight text-[#2E2925]">
-            Mindwell
-          </span>
-          <p className="text-xs text-[#726961] mt-1">A little space for everything you feel.</p>
-        </NavLink>
-      </div>
-
-      <button
-        type="button"
-        onClick={() => {
-          setMobileOpen(false);
-          setQuickVentOpen(true);
-        }}
-        className="mx-2 mb-5 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-[#E8F0EB] hover:bg-[#D2E1D7] text-[#3B5244] text-sm font-medium transition cursor-pointer shadow-xs"
-      >
-        <Feather className="w-4 h-4" />
-        Just Let Me Write
-      </button>
-
-      <nav className="flex-1 space-y-1">
-        {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            onClick={() => setMobileOpen(false)}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition ${
-                isActive
-                  ? 'bg-[#EEEAF5] text-[#4E4469] font-medium'
-                  : 'text-[#6B635B] hover:bg-[#F4EFE7] hover:text-[#2E2925]'
-              }`
-            }
-          >
-            <Icon className="w-4 h-4 shrink-0" />
-            <span>{label}</span>
-          </NavLink>
-        ))}
-      </nav>
-
-      <div className="pt-4 mt-4 border-t border-[#EAE2D6]">
-        {user && (
-          <div className="px-3 py-2 mb-2">
-            <p className="text-sm font-medium text-[#2E2925] truncate">{user.name}</p>
-            <p className="text-xs text-[#968D84] truncate">{user.email}</p>
-          </div>
-        )}
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[#726961] hover:bg-[#F6E9E9] hover:text-[#8F5558] transition cursor-pointer"
-        >
-          <LogOut className="w-4 h-4" />
-          <span>Sign out</span>
-        </button>
-      </div>
-    </div>
-  );
-
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#2E2925] flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-[#EAE2D6] bg-[#FAF7F2]/95 sticky top-0 h-screen">
-        {SidebarContent}
-      </aside>
+    <div className="h-screen w-full overflow-hidden bg-[#FAF7F2] text-[#2E2925] flex flex-col">
+      {/* Top Navigation Bar with Horizontal Tabs */}
+      <header className="shrink-0 border-b border-[#EAE2D6] bg-[#FAF7F2]/95 backdrop-blur-sm z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
+          {/* Left: Brand + Mobile Menu Button */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation"
+              className="lg:hidden p-2 rounded-xl text-[#4B443E] hover:bg-[#F4EFE7]"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <NavLink to="/dashboard" className="flex items-baseline gap-2.5">
+              <span className="font-serif text-xl sm:text-2xl font-medium tracking-tight text-[#2E2925]">
+                Mindwell
+              </span>
+              <span className="hidden xl:inline text-xs text-[#968D84]">
+                A little space for everything you feel.
+              </span>
+            </NavLink>
+          </div>
+
+          {/* Center: Top Navigation Tabs */}
+          <nav className="hidden lg:flex items-center gap-1 bg-[#F4EFE7]/80 p-1 rounded-full border border-[#EAE2D6]">
+            {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  `flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap ${
+                    isActive
+                      ? 'bg-[#EEEAF5] text-[#4E4469] shadow-2xs'
+                      : 'text-[#6B635B] hover:text-[#2E2925] hover:bg-white/60'
+                  }`
+                }
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Right: Quick Vent + User + Sign out */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setQuickVentOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E8F0EB] hover:bg-[#D2E1D7] text-[#3B5244] text-xs font-medium transition cursor-pointer"
+            >
+              <Feather className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Just Let Me Write</span>
+            </button>
+
+            {user && (
+              <span className="hidden md:inline text-xs text-[#726961] max-w-[110px] truncate px-1">
+                {user.name}
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Sign out"
+              aria-label="Sign out"
+              className="p-2 rounded-full text-[#726961] hover:bg-[#F6E9E9] hover:text-[#8F5558] transition cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </header>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
@@ -136,65 +140,71 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             className="fixed inset-0 bg-[#2E2925]/25 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative w-72 max-w-[85vw] bg-[#FAF7F2] h-full border-r border-[#EAE2D6] shadow-xl z-10">
+          <aside className="relative w-72 max-w-[85vw] bg-[#FAF7F2] h-full border-r border-[#EAE2D6] shadow-xl z-10 p-5 flex flex-col">
+            <div className="flex items-center justify-between mb-6">
+              <span className="font-serif text-xl font-medium text-[#2E2925]">Mindwell</span>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation"
+                className="p-2 rounded-full text-[#726961] hover:bg-[#F4EFE7]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <nav className="flex-1 space-y-1">
+              {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition ${
+                      isActive
+                        ? 'bg-[#EEEAF5] text-[#4E4469] font-medium'
+                        : 'text-[#6B635B] hover:bg-[#F4EFE7] hover:text-[#2E2925]'
+                    }`
+                  }
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{label}</span>
+                </NavLink>
+              ))}
+            </nav>
             <button
               type="button"
-              onClick={() => setMobileOpen(false)}
-              aria-label="Close navigation"
-              className="absolute top-4 right-4 p-2 rounded-full text-[#726961] hover:bg-[#F4EFE7]"
+              onClick={handleLogout}
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[#8F5558] hover:bg-[#F6E9E9] transition cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <LogOut className="w-4 h-4" />
+              <span>Sign out</span>
             </button>
-            {SidebarContent}
           </aside>
         </div>
       )}
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile Top Bar */}
-        <header className="lg:hidden flex items-center justify-between px-4 py-3.5 border-b border-[#EAE2D6] bg-[#FAF7F2]/95 sticky top-0 z-30 backdrop-blur-sm">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open navigation"
-            className="p-2 rounded-xl text-[#4B443E] hover:bg-[#F4EFE7]"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-          <span className="font-serif text-lg font-medium text-[#2E2925]">Mindwell</span>
-          <button
-            type="button"
-            onClick={() => setQuickVentOpen(true)}
-            className="p-2 rounded-xl bg-[#E8F0EB] text-[#3B5244]"
-            aria-label="Just Let Me Write"
-          >
-            <Feather className="w-4 h-4" />
-          </button>
-        </header>
-
-        {showGentleReminder && (
-          <div className="mx-4 sm:mx-8 mt-4 px-4 py-3 rounded-2xl bg-[#EEEAF5]/80 border border-[#DDD6EA] flex items-center justify-between gap-3 text-sm text-[#4E4469]">
-            <div className="flex items-center gap-2.5">
-              <Bell className="w-4 h-4 shrink-0" />
-              <span>
-                Whenever you feel like it, your quiet space is here for a few honest lines—no pressure at all.
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setReminderDismissed(true)}
-              className="text-xs underline shrink-0 hover:opacity-80 cursor-pointer"
-            >
-              Dismiss
-            </button>
+      {showGentleReminder && (
+        <div className="shrink-0 mx-4 sm:mx-6 mt-2.5 px-4 py-2 rounded-2xl bg-[#EEEAF5]/80 border border-[#DDD6EA] flex items-center justify-between gap-3 text-xs text-[#4E4469]">
+          <div className="flex items-center gap-2">
+            <Bell className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              Whenever you feel like it, your quiet space is here for a few honest lines—no pressure at all.
+            </span>
           </div>
-        )}
+          <button
+            type="button"
+            onClick={() => setReminderDismissed(true)}
+            className="underline shrink-0 hover:opacity-80 cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
-        <main className="flex-1 px-4 sm:px-8 lg:px-10 py-6 sm:py-8 max-w-6xl w-full mx-auto">
-          {children}
-        </main>
-      </div>
+      {/* Single-Page Viewport Container (no outer page vertical scroll) */}
+      <main className="flex-1 min-h-0 overflow-hidden px-4 sm:px-6 py-4 max-w-7xl w-full mx-auto flex flex-col">
+        {children}
+      </main>
 
       <QuickVentModal
         open={quickVentOpen}
